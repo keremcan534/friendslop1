@@ -17,6 +17,8 @@ static func build(day_in_year: int, year: int, owned_upgrades: Array, day_effect
 	var interval := _onboarding_interval_mult(survival, day_in_year, year)
 
 	t["aggression_mult"] = aggression
+	# Beginners are told which tool answers a monster; later they have to know it.
+	t["show_counter_hints"] = year == 1 and day_in_year <= int(t["shift"]["counter_hint_last_day"])
 	t["wage"] = int(season["base_dish_wage"]) + int(chef.get("wage_bonus", 0))
 	t["scrub"]["speed_mult"] = _upgrade_mult(owned_upgrades, "scrub_speed_mult") * float(chef.get("scrub_speed_mult", 1.0))
 

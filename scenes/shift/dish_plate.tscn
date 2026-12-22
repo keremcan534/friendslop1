@@ -7,6 +7,7 @@
 script = ExtResource("1")
 
 [node name="VisualActor" parent="." instance=ExtResource("2")]
+show_behind_parent = true
 entity_id = "dish_normal"
 target_display_size = Vector2(310, 310)
 idle_bounce_enabled = false

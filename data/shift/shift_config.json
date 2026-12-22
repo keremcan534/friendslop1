@@ -5,11 +5,12 @@
     "default_view": "CENTER",
     "pan_tween_seconds": 0.26,
     "cue_spacing_seconds": 5.0,
-    "max_dirty_dishes": 12
+    "max_dirty_dishes": 12,
+    "counter_hint_last_day": 10
   },
   "scrub": {
     "dark_multiplier": 0.25,
-    "stroke_length_px": 45.0,
+    "stroke_length_px": 60.0,
     "gentle_speed": 600.0,
     "aggressive_speed": 2200.0,
     "gentle_noise_factor": 0.25,
@@ -18,7 +19,8 @@
   "noise": {
     "decay_per_second": 6.0,
     "max_aggression_bonus": 0.9,
-    "loud_threshold": 70.0,
+    "dial_warn_at": 0.4,
+    "dial_critical_at": 0.7,
     "sources": {
       "scrub_100px": 0.55,
       "broom_hit": 18.0,
@@ -152,7 +154,9 @@
   },
   "kitchen_threat": {
     "rate_scale": 0.5,
-    "pile_threshold": 7
+    "pile_threshold": 7,
+    "dial_warn_at": 0.35,
+    "dial_critical_at": 0.7
   },
   "haunted_day": {
     "threat_bonus": 18.0,

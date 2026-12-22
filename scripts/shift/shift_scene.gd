@@ -1,126 +1,169 @@
 extends Control
+## Kitchen shift screen. A thin view over KitchenShiftController: it turns input into controller
+## calls and controller state into pictures, sound and captions. Rules live in the controller.
 
 signal shift_finished(summary: Dictionary)
 signal threat_flicker_changed(intensity: float)
 
 const DISH_PLATE_SCENE := preload("res://scenes/shift/dish_plate.tscn")
-const DEFAULT_SHIFT_DURATION := 120.0
+const SIDE_INTERRUPT_SCENE := preload("res://scenes/shift/side_interrupt_banner.tscn")
+const PAN_KEYS := {KEY_A: -1, KEY_LEFT: -1, KEY_Q: -1, KEY_D: 1, KEY_RIGHT: 1, KEY_E: 1}
+const PROP_KEYS := {
+	KEY_W: "W", KEY_UP: "W", KEY_S: "S", KEY_DOWN: "S",
+	KEY_1: "1", KEY_2: "2", KEY_3: "3", KEY_4: "4", KEY_5: "5", KEY_6: "6", KEY_7: "7",
+	KEY_KP_1: "1", KEY_KP_2: "2", KEY_KP_3: "3", KEY_KP_4: "4", KEY_KP_5: "5", KEY_KP_6: "6", KEY_KP_7: "7"
+}
+const TOOL_SFX := {"service_bell": "bell", "dirty_rag": "rag_splash", "shutter_slam": "shutter_slam"}
+## A stalled frame must not let a grace window expire unseen.
+const MAX_STEP := 0.1
+const MESSAGE_SECONDS := 2.4
 
-@onready var _bg_rect: TextureRect = $Background
-@onready var _day_label: Label = $TopHUD/DayLabel
-@onready var _clock_label: Label = $TopHUD/ClockLabel
-@onready var _cash_label: Label = $TopHUD/CashLabel
-@onready var _modifier_label: Label = $TopHUD/ModifierLabel
-@onready var _service_window: Control = $ServiceWindow
-@onready var _dirty_stack_label: Label = $LeftCounter/DirtyStackLabel
-@onready var _clean_rack_label: Label = $RightCounter/CleanRackLabel
-@onready var _sink_slot: Control = $SinkArea/PrimarySinkSlot
-@onready var _side_interrupt_slot: Control = $SinkArea/SideInterruptSlot
-@onready var _scrub_hint: Label = $SinkArea/ScrubHintLabel
+@onready var _room: KitchenRoom = $Room
+@onready var _peephole: PeepholeView = $PeepholeView
+@onready var _hud: Control = $HUD
+@onready var _left_panel: ColorRect = $HUD/LeftPanel
+@onready var _day_label: Label = $HUD/DayLabel
+@onready var _modifier_label: Label = $HUD/ModifierLabel
+@onready var _clock_label: Label = $HUD/ClockLabel
+@onready var _cash_label: Label = $HUD/CashLabel
+@onready var _count_label: Label = $HUD/CountLabel
+@onready var _finish_early_btn: Button = $HUD/FinishShiftBtn
+@onready var _captions_btn: Button = $HUD/CaptionsBtn
+@onready var _captions: CaptionStrip = $HUD/CaptionStrip
+@onready var _noise_dial: BrassDial = $HUD/NoiseDial
+@onready var _shadow_dial: BrassDial = $HUD/ShadowDial
+@onready var _left_arrow: EdgeArrow = $HUD/LeftArrow
+@onready var _right_arrow: EdgeArrow = $HUD/RightArrow
+@onready var _hint_label: Label = $HUD/HintLabel
+@onready var _side_interrupt_slot: Control = $HUD/SideInterruptSlot
 @onready var _note_panel: PanelContainer = $ShiftNotePanel
-@onready var _note_title: Label = $ShiftNotePanel/VBox/NoteTitle
-@onready var _note_body: Label = $ShiftNotePanel/VBox/NoteBody
-@onready var _note_accept_btn: Button = $ShiftNotePanel/VBox/Buttons/AcceptBtn
-@onready var _note_rebel_btn: Button = $ShiftNotePanel/VBox/Buttons/RebelBtn
-@onready var _note_obey_btn: Button = $ShiftNotePanel/VBox/Buttons/ObeyBtn
+@onready var _note_title: Label = $ShiftNotePanel/Margin/VBox/NoteTitle
+@onready var _note_body: Label = $ShiftNotePanel/Margin/VBox/NoteBody
+@onready var _briefing_label: Label = $ShiftNotePanel/Margin/VBox/BriefingLabel
+@onready var _note_accept_btn: Button = $ShiftNotePanel/Margin/VBox/Buttons/AcceptBtn
+@onready var _note_rebel_btn: Button = $ShiftNotePanel/Margin/VBox/Buttons/RebelBtn
+@onready var _note_obey_btn: Button = $ShiftNotePanel/Margin/VBox/Buttons/ObeyBtn
 @onready var _jumpscare_overlay: Control = $JumpscareOverlay
-@onready var _finish_early_btn: Button = $RightCounter/FinishShiftBtn
 
-var threat_controller: ThreatController = ThreatController.new()
-var shift_duration: float = DEFAULT_SHIFT_DURATION
-var time_remaining: float = DEFAULT_SHIFT_DURATION
-var shift_running: bool = false
-var dirty_pile_count: int = 2
-var dishes_washed: int = 0
-var anomalies_resolved: int = 0
-var dish_earnings: int = 0
-var anomaly_tips: int = 0
+var controller := KitchenShiftController.new()
+var threat_controller: ThreatController:
+	get: return controller.threat
+var dishes_washed: int:
+	get: return controller.dishes_washed
+	set(value): controller.dishes_washed = value
+var anomalies_resolved: int:
+	get: return controller.anomalies_resolved
+var time_remaining: float:
+	get: return controller.time_remaining
 var story_choices: Dictionary = {}
 
 var _active_dish: Node = null
 var _active_anomaly: Node = null
 var _side_interrupt_node: Node = null
-var _pile_spawn_timer: float = 0.0
+## Anomalies put into the sink this shift, finished or not.
 var _anomaly_counter: int = 0
-var _last_spawn_was_anomaly: bool = false
-var _normal_dishes_since_anomaly: int = 0
-var _last_jumpscare_source: String = ""
 var _current_note: Dictionary = {}
-var _jumpscared: bool = false
+var _new_threats: Array[String] = []
 var _shift_emitted: bool = false
+var _instant_jumpscare: bool = false
+var _held_key: Key = KEY_NONE
+var _message: String = ""
+var _message_left: float = 0.0
 
 func _ready() -> void:
-	if ResourceLoader.exists("res://art/backgrounds/kitchen_bg.png"):
-		_bg_rect.texture = load("res://art/backgrounds/kitchen_bg.png")
-	_service_window.countermeasure_pressed.connect(_on_countermeasure_pressed)
-	_jumpscare_overlay.finished.connect(_on_jumpscare_overlay_finished)
+	_room.action_pressed.connect(_on_action_pressed)
+	_room.action_released.connect(_on_action_released)
+	_left_arrow.pressed.connect(_pan.bind(-1))
+	_right_arrow.pressed.connect(_pan.bind(1))
+	_captions_btn.pressed.connect(_toggle_captions)
+	_finish_early_btn.pressed.connect(_complete_shift.bind(false))
 	_note_accept_btn.pressed.connect(func(): _dismiss_shift_note(""))
 	_note_rebel_btn.pressed.connect(func(): _dismiss_shift_note(str(_current_note.get("flag_rebel", ""))))
 	_note_obey_btn.pressed.connect(func(): _dismiss_shift_note(str(_current_note.get("flag_obey", ""))))
-	_finish_early_btn.pressed.connect(func(): _complete_shift(false))
+	_jumpscare_overlay.finished.connect(_on_jumpscare_overlay_finished)
 
-	threat_controller.stage_changed.connect(_on_threat_stage_changed)
-	threat_controller.jumpscare_triggered.connect(func(): trigger_jumpscare("kitchen_shadow", false))
-	if LocalizationService != null:
-		LocalizationService.locale_changed.connect(func(_l): _refresh_ui())
+	controller.view_changed.connect(_on_view_changed)
+	controller.sink_item_changed.connect(_on_sink_item_changed)
+	controller.batch_pulled.connect(_on_batch_pulled)
+	controller.plate_banked.connect(_on_plates_banked)
+	controller.cue.connect(_on_cue)
+	controller.light_changed.connect(_on_light_changed)
+	controller.jumpscare_triggered.connect(_on_jumpscare)
+	controller.time_expired.connect(_complete_shift.bind(false))
+	controller.threat.stage_changed.connect(_on_threat_stage_changed)
+	LocalizationService.locale_changed.connect(_on_locale_changed)
+	SettingsService.changed.connect(_on_setting_changed)
 
-func start_shift(custom_duration: float = DEFAULT_SHIFT_DURATION) -> void:
-	shift_duration = custom_duration
-	time_remaining = shift_duration
-	dirty_pile_count = 3
-	dishes_washed = 0
-	anomalies_resolved = 0
-	dish_earnings = 0
-	anomaly_tips = 0
+func _exit_tree() -> void:
+	AudioManager.stop_all_loops()
+
+func start_shift(custom_duration: float = 0.0) -> void:
 	story_choices = {}
 	_anomaly_counter = 0
-	_last_spawn_was_anomaly = false
-	_normal_dishes_since_anomaly = 0
-	_last_jumpscare_source = ""
-	_jumpscared = false
 	_shift_emitted = false
-	_pile_spawn_timer = 5.5
-
+	_instant_jumpscare = false
+	_held_key = KEY_NONE
+	_message_left = 0.0
 	_clear_sink()
 	_clear_side_interrupt()
+	_captions.clear()
 
-	var season_def := ContentDB.get_season_for_day(GameState.day_in_year)
-	threat_controller.reset()
-	var rate := float(season_def.get("threat_rate_mult", 1.0))
-	if GameState.has_upgrade("warning_bell"):
-		rate *= 0.78
-	var chef_mod_id := str(GameState.active_day_effects.get("chef_modifier", ""))
-	if chef_mod_id != "":
-		var mdef := ContentDB.get_chef_modifier_def(chef_mod_id)
-		rate *= float(mdef.get("threat_rate_mult", 1.0))
-	if bool(GameState.active_day_effects.get("haunted_today", false)):
-		rate *= 1.25
-		threat_controller.add_threat(18.0)
-	threat_controller.rate_multiplier = rate
-
+	controller.setup(ShiftTuning.build(GameState.day_in_year, GameState.year, GameState.owned_upgrades, GameState.active_day_effects))
+	if custom_duration > 0.0:
+		controller.time_remaining = custom_duration
+	_room.bind(controller)
+	_peephole.bind(controller)
+	var threat_cfg: Dictionary = controller.tuning["kitchen_threat"]
+	_shadow_dial.set_zones(float(threat_cfg["dial_warn_at"]), float(threat_cfg["dial_critical_at"]))
+	var noise_cfg: Dictionary = controller.tuning["noise"]
+	_noise_dial.set_zones(float(noise_cfg["dial_warn_at"]), float(noise_cfg["dial_critical_at"]))
+	_on_view_changed(controller.view)
 	AudioManager.set_ambience_stage(0)
-	_refresh_ui()
 
 	_current_note = ContentDB.get_shift_note(GameState.get_current_season_id(), GameState.day_in_year, LocalizationService.get_locale())
-	if not _current_note.is_empty():
-		_show_shift_note(_current_note)
-		shift_running = false
-	else:
+	_new_threats = ShiftTuning.get_new_threats_today(GameState.day_in_year, GameState.year)
+	_refresh_texts()
+	_refresh_hud(0.0)
+	if _current_note.is_empty() and _new_threats.is_empty():
 		_note_panel.visible = false
-		shift_running = true
-		_spawn_next_item()
+		controller.begin()
+	else:
+		_note_panel.visible = true
 
-func _show_shift_note(note: Dictionary) -> void:
-	_note_panel.visible = true
-	_note_title.text = str(note.get("title", ""))
-	_note_body.text = str(note.get("text", ""))
-	var has_choice := bool(note.get("has_choice", false))
+func _process(delta: float) -> void:
+	if controller.running:
+		controller.advance(minf(delta, MAX_STEP))
+	if _shift_emitted or controller.tuning.is_empty():
+		return
+	_room.refresh(delta)
+	_peephole.refresh(delta)
+	_captions.advance(delta)
+	_refresh_hud(delta)
+	_refresh_loops()
+	if _active_dish != null:
+		_active_dish.accepts_input = _can_scrub()
+
+# --- Chef's note and briefing ----------------------------------------------------------------
+
+func _refresh_note() -> void:
+	var has_note := not _current_note.is_empty()
+	var has_choice := has_note and bool(_current_note.get("has_choice", false))
+	_note_title.text = str(_current_note.get("title", "")) if has_note else LocalizationService.tr_key("shift.briefing_title")
+	_note_body.visible = has_note
+	_note_body.text = str(_current_note.get("text", ""))
 	_note_accept_btn.visible = not has_choice
 	_note_rebel_btn.visible = has_choice
 	_note_obey_btn.visible = has_choice
 	_note_accept_btn.text = LocalizationService.tr_key("shift.note_accept")
 	_note_rebel_btn.text = LocalizationService.tr_key("shift.note_rebel")
 	_note_obey_btn.text = LocalizationService.tr_key("shift.note_obey")
+	var lines: Array[String] = []
+	if has_note and not _new_threats.is_empty():
+		lines.append(LocalizationService.tr_key("shift.briefing_title"))
+	for id in _new_threats:
+		lines.append("• " + LocalizationService.tr_key("briefing." + id))
+	_briefing_label.visible = not lines.is_empty()
+	_briefing_label.text = "\n".join(lines)
 
 func _dismiss_shift_note(chosen_flag: String) -> void:
 	AudioManager.play_sfx("ui_click")
@@ -128,208 +171,275 @@ func _dismiss_shift_note(chosen_flag: String) -> void:
 		GameState.story_flags[chosen_flag] = true
 		story_choices[chosen_flag] = true
 	_note_panel.visible = false
-	shift_running = true
-	_spawn_next_item()
+	controller.begin()
 
-func _process(delta: float) -> void:
-	if not shift_running or _jumpscared:
+# --- Input -----------------------------------------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	if not controller.running:
 		return
-	time_remaining = maxf(0.0, time_remaining - delta)
-	_pile_spawn_timer -= delta
-	var spawn_interval := 6.5
-	if str(GameState.active_day_effects.get("extreme_weather", "")) == "spring_flood":
-		spawn_interval = 4.6
-	if _pile_spawn_timer <= 0.0:
-		_pile_spawn_timer = spawn_interval
-		dirty_pile_count = mini(12, dirty_pile_count + 1)
+	if event is InputEventMouseButton:
+		# Any click at all gives the player away to a listening mimic, wherever it lands.
+		if event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			controller.notify_stray_input()
+	elif event is InputEventKey and not event.echo:
+		_handle_key(event)
 
-	threat_controller.tick(delta, dirty_pile_count, 4)
-	_service_window.update_threat_view(threat_controller.threat, threat_controller.get_stage(), threat_controller.countermeasure_cooldown)
-	_refresh_clock_and_counts()
-
-	if time_remaining <= 0.0 and _active_anomaly == null:
-		_complete_shift(false)
-
-func _on_countermeasure_pressed() -> void:
-	if not shift_running or _jumpscared:
+func _handle_key(event: InputEventKey) -> void:
+	var key := event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if not event.pressed:
+		if key == _held_key:
+			_held_key = KEY_NONE
+			_release_everything()
 		return
-	if threat_controller.activate_countermeasure():
-		_service_window.play_shutter_slam()
-		_service_window.update_threat_view(threat_controller.threat, threat_controller.get_stage(), threat_controller.countermeasure_cooldown)
+	if PAN_KEYS.has(key):
+		_pan(PAN_KEYS[key])
+	elif PROP_KEYS.has(key):
+		var prop := _room.find_action_by_key(controller.view, PROP_KEYS[key])
+		if prop == null:
+			return
+		if prop.is_hold:
+			_held_key = key
+		_on_action_pressed(prop.action)
+	elif key == KEY_C:
+		_toggle_captions()
+
+func _pan(direction: int) -> void:
+	controller.pan(direction)
+
+func _on_action_pressed(action: String) -> void:
+	match action:
+		"light_switch":
+			if controller.toggle_light():
+				AudioManager.play_cue("light_switch", "LEFT")
+		"broom":
+			if controller.swing_broom():
+				_room.play_pulse("broom")
+				AudioManager.play_cue("broom_bang", "RIGHT", -7.0 if GameState.has_upgrade("wrapped_broom") else 0.0)
+		"valve":
+			controller.set_valve_held(true)
+		"bank_rack":
+			controller.bank_rack()
+		"peephole":
+			controller.set_peeking(true)
+		"wipe_glass":
+			if controller.wipe_glass():
+				AudioManager.play_cue("glass_wipe", "CENTER")
+		"pull_shutter":
+			_pull_shutter()
+		"drain":
+			if controller.pull_drain():
+				AudioManager.play_cue("drain_gurgle", "CENTER")
+		_:
+			_press_tool(action)
+
+func _on_action_released(_action: String) -> void:
+	_release_everything()
+
+func _release_everything() -> void:
+	controller.set_valve_held(false)
+	controller.set_peeking(false)
+	controller.release_tool()
+
+func _pull_shutter() -> void:
+	match controller.pull_shutter():
+		"opening":
+			_room.play_pulse("handle")
+			AudioManager.play_cue("shutter_pull", "CENTER", -5.0 if GameState.has_upgrade("oiled_shutter") else 0.0)
+		"full":
+			_show_message("shift.msg_sink_full")
+
+func _press_tool(tool_id: String) -> void:
+	var result := controller.press_tool(tool_id)
+	if result in ["blocked", "busy"]:
+		return
+	if TOOL_SFX.has(tool_id):
+		_room.play_pulse(tool_id)
+		AudioManager.play_cue(TOOL_SFX[tool_id], "CENTER")
+	if tool_id == ShutterController.TOOL_STAY_STILL and result == "no_target":
+		_show_message("shift.msg_nothing_listening")
+
+func _can_scrub() -> bool:
+	return controller.running and controller.view == "CENTER" and not controller.shutter.is_peeking()
+
+func _toggle_captions() -> void:
+	AudioManager.play_sfx("ui_click")
+	SettingsService.toggle("captions_enabled")
+
+# --- Controller events -----------------------------------------------------------------------
+
+func _on_view_changed(view: String) -> void:
+	_room.look_at_view(view, DisplayServer.get_name() == "headless" or SettingsService.is_motion_reduced())
+	_refresh_arrows()
+
+func _refresh_arrows() -> void:
+	if controller.tuning.is_empty():
+		return
+	var views: Array = controller.tuning["shift"]["views"]
+	var index := views.find(controller.view)
+	_left_arrow.visible = index > 0
+	_right_arrow.visible = index < views.size() - 1
+	if index > 0:
+		_left_arrow.set_target(LocalizationService.tr_key("caption.side." + str(views[index - 1])))
+	if index < views.size() - 1:
+		_right_arrow.set_target(LocalizationService.tr_key("caption.side." + str(views[index + 1])))
+
+func _on_cue(cue_id: String, monster_id: String) -> void:
+	var def := ContentDB.get_shift_cue(cue_id)
+	var sfx := str(def["sfx"])
+	var text_key := "caption." + cue_id
+	if cue_id == "shutter_arrival" or cue_id == "shutter_rattle":
+		_room.play_pulse("sill")
+	# Once the player knows who is out there, its reminders use its own voice.
+	if cue_id == "shutter_tell" or (cue_id == "shutter_rattle" and controller.shutter.is_revealed()):
+		sfx = str(controller.shutter.get_threat_def(monster_id)["tell_audio"])
+		text_key = "caption.tell." + monster_id
+	var wall := str(def["wall"])
+	if sfx != "":
+		AudioManager.play_cue(sfx, wall)
+	_captions.show_cue(cue_id, wall, LocalizationService.tr_key(text_key), float(def["seconds"]), bool(def["urgent"]))
+	if bool(def["pulse"]):
+		_pulse_edge(wall, bool(def["urgent"]))
+
+func _pulse_edge(wall: String, urgent: bool) -> void:
+	var views: Array = controller.tuning["shift"]["views"]
+	var side := views.find(wall) - views.find(controller.view)
+	if side < 0:
+		_left_arrow.pulse(urgent)
+	elif side > 0:
+		_right_arrow.pulse(urgent)
+
+func _on_light_changed(_is_on: bool) -> void:
+	if _active_dish != null:
+		_active_dish.set_scrub_multiplier(controller.get_scrub_multiplier())
+
+func _on_batch_pulled(items: Array) -> void:
+	AudioManager.play_cue("plate_clink", "CENTER")
+	_show_message("shift.msg_batch", {"count": items.size()})
+
+func _on_plates_banked(_count: int, payout: int) -> void:
+	AudioManager.play_cue("register_ching", "RIGHT")
+	_float_text("+%s%d" % [LocalizationService.tr_key("currency.symbol"), payout], Vector2(1570, 420))
 
 func _on_threat_stage_changed(stage: int) -> void:
 	AudioManager.set_ambience_stage(stage)
-	var flicker := 0.04 + float(stage) * 0.09
-	threat_flicker_changed.emit(flicker)
+	threat_flicker_changed.emit(0.04 + float(stage) * 0.09)
 
-func _spawn_next_item() -> void:
+# --- Sink ------------------------------------------------------------------------------------
+
+func _on_sink_item_changed(_item: Dictionary) -> void:
+	# The finished plate is still inside its own input callback, so swap it afterwards.
+	_sync_sink.call_deferred()
+
+func _sync_sink() -> void:
 	_clear_sink()
-	if _jumpscared or not shift_running:
+	if controller.jumpscared or controller.current_item.is_empty():
 		return
-	if time_remaining <= 0.0:
-		_complete_shift(false)
-		return
-	dirty_pile_count = maxi(1, dirty_pile_count)
-	var should_spawn_anomaly := _should_spawn_anomaly_now()
-	if should_spawn_anomaly:
-		var anomaly_def := _pick_next_anomaly_def()
-		if not anomaly_def.is_empty():
-			var scene_path := str(anomaly_def.get("scene", ""))
-			if ResourceLoader.exists(scene_path):
-				var packed: PackedScene = load(scene_path)
-				if packed != null:
-					var inst = packed.instantiate()
-					mount_anomaly(inst, str(anomaly_def.get("archetype", "")))
-					if inst.has_method("setup"):
-						inst.setup(anomaly_def, {"affinity": GameState.get_affinity(str(anomaly_def.get("id", "")))})
-					return
-	_spawn_normal_dish()
+	if controller.is_anomaly_active():
+		_mount_anomaly(ContentDB.get_anomaly_def(str(controller.current_item["id"])))
+	else:
+		_mount_dish()
 
-func should_force_normal_after_anomaly() -> bool:
-	return _last_spawn_was_anomaly
-
-func get_last_jumpscare_source() -> String:
-	return _last_jumpscare_source
-
-func has_active_sink_item() -> bool:
-	return (_active_dish != null and is_instance_valid(_active_dish)) or (_active_anomaly != null and is_instance_valid(_active_anomaly))
-
-func _should_spawn_anomaly_now() -> bool:
-	# Always return to normal dishwashing right after an anomaly so players never get trapped in 100% anomalies
-	if _last_spawn_was_anomaly:
-		return false
-	if _normal_dishes_since_anomaly == 0:
-		return false
-	# Guarantee encountering an anomaly after 1–2 normal dishes so every shift stays lively
-	if _normal_dishes_since_anomaly >= 2:
-		return true
-	var season_def := ContentDB.get_season_for_day(GameState.day_in_year)
-	var chance := float(season_def.get("anomaly_chance", 0.3))
-	if bool(GameState.active_day_effects.get("haunted_today", false)):
-		chance += 0.25
-	var chef_mod_id := str(GameState.active_day_effects.get("chef_modifier", ""))
-	if chef_mod_id != "":
-		chance += float(ContentDB.get_chef_modifier_def(chef_mod_id).get("anomaly_chance_delta", 0.0))
-	return randf() < clampf(chance, 0.15, 0.85)
-
-func _pick_next_anomaly_def() -> Dictionary:
-	var all := ContentDB.get_all_anomalies()
-	if all.is_empty():
-		return {}
-	# Cycle deterministically through all 5 archetypes across first 5 anomalies so players experience everything
-	var idx := (_anomaly_counter + (GameState.day_in_year - 1)) % all.size()
-	_anomaly_counter += 1
-	return all[idx]
-
-func _spawn_normal_dish() -> void:
-	_last_spawn_was_anomaly = false
-	threat_controller.active_archetype = ""
-	_scrub_hint.visible = true
+func _mount_dish() -> void:
 	var plate = DISH_PLATE_SCENE.instantiate()
-	plate.position = _sink_slot.size * 0.5
-	_sink_slot.add_child(plate)
+	_room.sink_slot.add_child(plate)
 	_active_dish = plate
-	var season_def := ContentDB.get_season_for_day(GameState.day_in_year)
-	var wage := int(season_def.get("base_dish_wage", 5))
-	var chef_mod_id := str(GameState.active_day_effects.get("chef_modifier", ""))
-	var scrub_mult := 1.45 if GameState.has_upgrade("fast_sponge") else 1.0
-	if chef_mod_id != "":
-		var mdef := ContentDB.get_chef_modifier_def(chef_mod_id)
-		wage += int(mdef.get("wage_bonus", 0))
-		scrub_mult *= float(mdef.get("scrub_speed_mult", 1.0))
-	plate.setup(wage, scrub_mult)
+	plate.setup(int(controller.tuning["wage"]), controller.get_scrub_multiplier())
+	plate.stroke_length = float(controller.tuning["scrub"]["stroke_length_px"])
+	plate.accepts_input = _can_scrub()
+	plate.scrub_moved.connect(_on_scrub_moved)
 	plate.cleaned.connect(_on_normal_dish_cleaned)
 	_maybe_spawn_side_interrupt()
 
-func _on_normal_dish_cleaned(wage: int) -> void:
-	dishes_washed += 1
-	_normal_dishes_since_anomaly += 1
-	dish_earnings += wage
-	dirty_pile_count = maxi(0, dirty_pile_count - 1)
-	_refresh_clock_and_counts()
-	call_deferred("_spawn_next_item")
+func _mount_anomaly(def: Dictionary) -> void:
+	var packed := load(str(def.get("scene", ""))) as PackedScene
+	if packed == null:
+		push_error("Anomaly scene missing for %s" % str(def.get("id", "?")))
+		controller.current_item = {"type": "normal"}
+		_mount_dish()
+		return
+	_anomaly_counter += 1
+	_active_anomaly = packed.instantiate()
+	_room.anomaly_slot.add_child(_active_anomaly)
+	_active_anomaly.resolved.connect(_on_anomaly_resolved)
+	_active_anomaly.threat_pulse.connect(controller.add_anomaly_threat)
+	_active_anomaly.setup(def, {"affinity": GameState.get_affinity(str(def.get("id", "")))})
 
-func mount_anomaly(anomaly_node: Node, archetype: String) -> void:
-	_clear_sink()
-	_last_spawn_was_anomaly = true
-	_normal_dishes_since_anomaly = 0
-	_scrub_hint.visible = false
-	threat_controller.active_archetype = archetype
-	_active_anomaly = anomaly_node
-	_sink_slot.add_child(anomaly_node)
-	if anomaly_node.has_signal("resolved"):
-		anomaly_node.resolved.connect(_on_anomaly_resolved)
-	if anomaly_node.has_signal("threat_pulse"):
-		anomaly_node.threat_pulse.connect(func(d: float): threat_controller.add_threat(d))
+func _on_scrub_moved(distance: float, seconds: float) -> void:
+	controller.scrub(distance, seconds)
+
+func _on_normal_dish_cleaned(wage: int) -> void:
+	AudioManager.play_cue("plate_clink", "RIGHT", -8.0)
+	controller.complete_dish(wage)
 
 func _on_anomaly_resolved(result: Dictionary) -> void:
-	var aid := str(result.get("anomaly_id", ""))
+	var anomaly_id := str(result.get("anomaly_id", ""))
 	var affinity_delta := int(result.get("affinity_delta", 0))
-	if aid != "" and affinity_delta != 0:
-		GameState.add_affinity(aid, affinity_delta)
-
-	if bool(result.get("trigger_jumpscare", false)):
-		trigger_jumpscare(aid if aid != "" else "kitchen_shadow", false)
-		return
-
-	var threat_delta := float(result.get("threat_delta", 0.0))
-	if threat_delta != 0.0:
-		threat_controller.add_threat(threat_delta)
-
-	_last_spawn_was_anomaly = true
-	_normal_dishes_since_anomaly = 0
-	if bool(result.get("success", false)):
-		anomalies_resolved += 1
-		anomaly_tips += int(result.get("reward", 0))
-		dirty_pile_count = maxi(0, dirty_pile_count - 1)
-
-	var effect: Dictionary = result.get("special_effect", {})
-	apply_special_effect(effect)
-	threat_controller.active_archetype = ""
-	_refresh_clock_and_counts()
-	call_deferred("_spawn_next_item")
+	if anomaly_id != "" and affinity_delta != 0:
+		GameState.add_affinity(anomaly_id, affinity_delta)
+	controller.resolve_anomaly(result)
+	if not controller.jumpscared:
+		_apply_run_effects(result.get("special_effect", {}))
 
 func apply_special_effect(effect: Dictionary) -> void:
-	if effect.is_empty():
-		return
-	if effect.has("bonus_cash"):
-		anomaly_tips += int(effect["bonus_cash"])
-	if bool(effect.get("erase_seasonal_bill", false)):
-		GameState.active_day_effects["erase_seasonal_bill"] = true
-	if bool(effect.get("freeze_threat", false)):
-		threat_controller.frozen_for_shift = true
-	if effect.has("threat_slow_seconds"):
-		threat_controller.apply_slow_buff(float(effect["threat_slow_seconds"]))
-	if bool(effect.get("next_day_haunted", false)):
-		GameState.active_day_effects["next_day_haunted"] = true
+	controller.apply_special_effect(effect)
+	_apply_run_effects(effect)
+
+## The parts of a wish that outlive the shift.
+func _apply_run_effects(effect: Dictionary) -> void:
+	for flag in ["erase_seasonal_bill", "next_day_haunted"]:
+		if bool(effect.get(flag, false)):
+			GameState.active_day_effects[flag] = true
+
+func should_force_normal_after_anomaly() -> bool:
+	return controller.last_item_was_anomaly
+
+func has_active_sink_item() -> bool:
+	return _active_dish != null or _active_anomaly != null
+
+func _clear_sink() -> void:
+	for node in [_active_dish, _active_anomaly]:
+		if node != null and is_instance_valid(node):
+			node.get_parent().remove_child(node)
+			node.queue_free()
+	_active_dish = null
+	_active_anomaly = null
 
 func _maybe_spawn_side_interrupt() -> void:
 	if not bool(GameState.active_day_effects.get("enable_dual_anomaly", false)):
 		return
-	if _side_interrupt_node != null:
+	if _side_interrupt_node != null or randf() >= 0.45:
 		return
-	if ResourceLoader.exists("res://scenes/shift/side_interrupt_banner.tscn") and randf() < 0.45:
-		var packed: PackedScene = load("res://scenes/shift/side_interrupt_banner.tscn")
-		if packed != null:
-			_side_interrupt_node = packed.instantiate()
-			_side_interrupt_slot.add_child(_side_interrupt_node)
-			if _side_interrupt_node.has_signal("threat_tick"):
-				_side_interrupt_node.threat_tick.connect(func(d: float): threat_controller.add_threat(d))
-			if _side_interrupt_node.has_signal("dismissed"):
-				_side_interrupt_node.dismissed.connect(func(): _clear_side_interrupt())
-			if _side_interrupt_node.has_method("trigger_interrupt"):
-				_side_interrupt_node.trigger_interrupt()
+	_side_interrupt_node = SIDE_INTERRUPT_SCENE.instantiate()
+	_side_interrupt_slot.add_child(_side_interrupt_node)
+	_side_interrupt_node.threat_tick.connect(controller.threat.add_threat)
+	_side_interrupt_node.dismissed.connect(_clear_side_interrupt)
+	_side_interrupt_node.trigger_interrupt()
+
+func _clear_side_interrupt() -> void:
+	if _side_interrupt_node != null and is_instance_valid(_side_interrupt_node):
+		_side_interrupt_node.queue_free()
+	_side_interrupt_node = null
+
+# --- End of shift ----------------------------------------------------------------------------
+
+func get_last_jumpscare_source() -> String:
+	return controller.jumpscare_attribution
 
 func trigger_jumpscare(source_id: String = "kitchen_shadow", instant: bool = false) -> void:
-	if _jumpscared:
-		return
-	_jumpscared = true
-	_last_jumpscare_source = source_id
-	shift_running = false
+	_instant_jumpscare = instant
+	controller.trigger_jumpscare(source_id)
+
+func _on_jumpscare(attribution: String) -> void:
 	_clear_sink()
 	_clear_side_interrupt()
+	_captions.clear()
+	_note_panel.visible = false
+	_peephole.visible = false
+	_hud.visible = false
 	AudioManager.stop_all_ambience()
-	_jumpscare_overlay.trigger(source_id, instant)
+	AudioManager.stop_all_loops()
+	_jumpscare_overlay.trigger(attribution, _instant_jumpscare)
 
 func _on_jumpscare_overlay_finished() -> void:
 	_complete_shift(true)
@@ -338,70 +448,126 @@ func _complete_shift(was_jumpscared: bool) -> void:
 	if _shift_emitted:
 		return
 	_shift_emitted = true
-	shift_running = false
+	controller.stop()
+	controller.settle_rack()
 	_clear_sink()
 	_clear_side_interrupt()
 	AudioManager.stop_all_ambience()
-	var fam_cfg := ContentDB.get_family_config()
-	var fine := int(fam_cfg.get("hospital_fine_on_jumpscare", 22)) if was_jumpscared else 0
+	AudioManager.stop_all_loops()
+	var fine := int(ContentDB.get_family_config().get("hospital_fine_on_jumpscare", 22)) if was_jumpscared else 0
 	var summary := {
-		"dishes_washed": dishes_washed,
-		"anomalies_resolved": anomalies_resolved,
-		"dish_earnings": dish_earnings,
-		"anomaly_tips": anomaly_tips,
+		"dishes_washed": controller.dishes_washed,
+		"anomalies_resolved": controller.anomalies_resolved,
+		"dish_earnings": controller.dish_earnings,
+		"anomaly_tips": controller.anomaly_tips,
+		"rack_bonus": controller.rack_bonus,
 		"jumpscared": was_jumpscared,
+		"jumpscare_source": controller.jumpscare_attribution,
 		"hospital_fine": fine,
 		"story_choices": story_choices.duplicate(true)
 	}
 	GameState.last_shift_summary = summary
-	GameState.cash += dish_earnings + anomaly_tips
+	GameState.cash += controller.get_total_earned()
 	shift_finished.emit(summary)
 
-func _clear_sink() -> void:
-	if _active_dish != null and is_instance_valid(_active_dish):
-		if _active_dish.get_parent() != null:
-			_active_dish.get_parent().remove_child(_active_dish)
-		_active_dish.queue_free()
-	_active_dish = null
-	if _active_anomaly != null and is_instance_valid(_active_anomaly):
-		if _active_anomaly.get_parent() != null:
-			_active_anomaly.get_parent().remove_child(_active_anomaly)
-		_active_anomaly.queue_free()
-	_active_anomaly = null
+# --- HUD -------------------------------------------------------------------------------------
 
-func _clear_side_interrupt() -> void:
-	if _side_interrupt_node != null and is_instance_valid(_side_interrupt_node):
-		_side_interrupt_node.queue_free()
-	_side_interrupt_node = null
+func _on_locale_changed(_locale: String) -> void:
+	_current_note = ContentDB.get_shift_note(GameState.get_current_season_id(), GameState.day_in_year, LocalizationService.get_locale())
+	_refresh_texts()
 
-func _refresh_ui() -> void:
-	if _day_label == null:
-		return
-	var season_name := LocalizationService.tr_key("season." + GameState.get_current_season_id())
+func _on_setting_changed(_key: String, _value: Variant) -> void:
+	if not SettingsService.are_captions_enabled():
+		_captions.clear()
+	_refresh_captions_button()
+
+func _refresh_texts() -> void:
 	_day_label.text = LocalizationService.tr_key("shift.day_header", {
 		"year": GameState.year,
 		"day": GameState.day_in_year,
-		"season": season_name
+		"season": LocalizationService.tr_key("season." + GameState.get_current_season_id())
 	})
-	_scrub_hint.text = LocalizationService.tr_key("shift.scrub_hint")
+	var parts: Array[String] = []
+	for pair in [["chef_modifier", "modifier."], ["extreme_weather", "weather."]]:
+		var id := str(GameState.active_day_effects.get(pair[0], ""))
+		if id != "":
+			parts.append(LocalizationService.tr_key(pair[1] + id))
+	_modifier_label.text = " | ".join(parts)
+	_left_panel.size.y = 44.0 if parts.is_empty() else 78.0
 	_finish_early_btn.text = LocalizationService.tr_key("shift.end_now")
-	var mod_parts: Array[String] = []
-	var cm := str(GameState.active_day_effects.get("chef_modifier", ""))
-	if cm != "":
-		mod_parts.append(LocalizationService.tr_key("modifier." + cm))
-	var ew := str(GameState.active_day_effects.get("extreme_weather", ""))
-	if ew != "":
-		mod_parts.append(LocalizationService.tr_key("weather." + ew))
-	_modifier_label.text = " | ".join(mod_parts)
-	_refresh_clock_and_counts()
+	_message_left = 0.0
+	_captions.clear()
+	_noise_dial.refresh_text()
+	_shadow_dial.refresh_text()
+	_refresh_arrows()
+	_refresh_captions_button()
+	_refresh_note()
+	_room.refresh_texts()
 
-func _refresh_clock_and_counts() -> void:
-	var mins := int(time_remaining) / 60
-	var secs := int(time_remaining) % 60
-	_clock_label.text = "%02d:%02d" % [mins, secs]
-	var sym := LocalizationService.tr_key("currency.symbol")
-	_cash_label.text = "%s%d (+%s%d)" % [sym, GameState.cash, sym, dish_earnings + anomaly_tips]
-	_dirty_stack_label.text = LocalizationService.tr_key("shift.dirty_stack", {"count": dirty_pile_count})
-	_clean_rack_label.text = LocalizationService.tr_key("shift.clean_rack", {"count": dishes_washed + anomalies_resolved})
-	if _finish_early_btn != null:
-		_finish_early_btn.disabled = (dishes_washed + anomalies_resolved < 1 and time_remaining > 0.0)
+func _refresh_captions_button() -> void:
+	_captions_btn.text = LocalizationService.tr_key("settings.captions_on" if SettingsService.are_captions_enabled() else "settings.captions_off")
+
+func _refresh_hud(delta: float) -> void:
+	var seconds := int(ceilf(controller.time_remaining))
+	_clock_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	var symbol := LocalizationService.tr_key("currency.symbol")
+	_cash_label.text = "%s%d (+%s%d)" % [symbol, GameState.cash, symbol, controller.get_total_earned()]
+	_count_label.text = "%s   %s" % [
+		LocalizationService.tr_key("shift.dirty_stack", {"count": controller.get_dirty_count()}),
+		LocalizationService.tr_key("shift.clean_rack", {"count": controller.dishes_washed})
+	]
+	_noise_dial.set_ratio(controller.noise.level / 100.0)
+	_shadow_dial.set_ratio(controller.threat.threat / 100.0)
+	_right_arrow.set_badge(controller.rack.plates.size(), controller.rack.has_full_bundle())
+	_finish_early_btn.disabled = not controller.running or controller.dishes_washed + controller.anomalies_resolved < 1
+	_message_left = maxf(0.0, _message_left - delta)
+	_hint_label.text = _message if _message_left > 0.0 else _get_hint()
+	# The anomaly card and the peephole have their own text in that spot.
+	var spot_taken := controller.shutter.is_peeking() or (controller.view == "CENTER" and controller.is_anomaly_active())
+	_hint_label.visible = _hint_label.text != "" and controller.running and not spot_taken
+
+func _get_hint() -> String:
+	if not controller.is_light_on():
+		return LocalizationService.tr_key("shift.hint_shorted" if controller.door.is_shorted() else "shift.hint_dark")
+	if controller.view != "CENTER":
+		return ""
+	if controller.get_dirty_count() == 0:
+		return LocalizationService.tr_key("shift.hint_empty")
+	if controller.threat.get_stage() >= 2:
+		return LocalizationService.tr_key("shift.threat_high")
+	return LocalizationService.tr_key("shift.scrub_hint") if controller.dishes_washed < 2 else ""
+
+func _show_message(key: String, vars: Dictionary = {}) -> void:
+	_message = LocalizationService.tr_key(key, vars)
+	_message_left = MESSAGE_SECONDS
+
+func _float_text(value: String, at: Vector2) -> void:
+	var label := Label.new()
+	label.text = value
+	label.position = at
+	label.add_theme_font_size_override("font_size", 52)
+	label.add_theme_color_override("font_color", Ink.GLOW)
+	label.add_theme_color_override("font_outline_color", Ink.LINE)
+	label.add_theme_constant_override("outline_size", 14)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(label)
+	var tween := label.create_tween()
+	tween.tween_property(label, "position:y", at.y - 110.0, 0.9)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN)
+	tween.tween_callback(label.queue_free)
+
+## Sustained sounds follow the state, so they stop however the action ended.
+func _refresh_loops() -> void:
+	var live := controller.running
+	_set_loop("steam_vent", "RIGHT", live and controller.pressure.venting, -6.0)
+	_set_loop("harmonica_riff", "CENTER", live and controller.shutter.get_held_tool() == "harmonica", -2.0)
+	var hum := -16.0 if controller.view == "LEFT" else -26.0
+	if float(controller.tuning["door"]["heater_cut_linger_multiplier"]) > 1.0:
+		hum += 6.0
+	_set_loop("heater_hum", "LEFT", live and controller.is_light_on(), hum)
+
+func _set_loop(sfx_id: String, wall: String, on: bool, volume_db: float) -> void:
+	if on:
+		AudioManager.start_loop(sfx_id, wall, volume_db)
+	else:
+		AudioManager.stop_loop(sfx_id)

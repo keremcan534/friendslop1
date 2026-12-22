@@ -15,6 +15,10 @@ var _squash_timer: float = 0.0
 var _squash_intensity: float = 0.0
 var _base_scale: Vector2 = Vector2.ONE
 
+## True when art/sprites/<id>/ exists, so callers can choose their own stand-in otherwise.
+static func has_art(id: String) -> bool:
+	return id != "" and DirAccess.dir_exists_absolute("res://art/sprites/" + id)
+
 func _ready() -> void:
 	if enable_ink_wobble and ResourceLoader.exists("res://art/shaders/ink_wobble.gdshader"):
 		var mat := ShaderMaterial.new()

@@ -61,7 +61,13 @@ func show_menu() -> void:
 		_open_timeline()
 	)
 	menu.preview_requested.connect(func(y: int, d: int, endless: bool): start_preview_run(y, d, endless))
-	menu.quit_requested.connect(func(): get_tree().quit())
+	menu.quit_requested.connect(_quit_game)
+
+func _quit_game() -> void:
+	# Sounds still playing at quit would be reported as leaked objects.
+	AudioManager.shutdown()
+	await get_tree().create_timer(0.2).timeout
+	get_tree().quit()
 
 func start_new_run(start_year: int = 1, start_day: int = 1, endless: bool = false) -> void:
 	save_slot = SaveManager.DEFAULT_SLOT
@@ -84,7 +90,7 @@ func _begin_current_day_shift() -> void:
 
 func finish_active_shift_for_test(summary: Dictionary) -> void:
 	GameState.last_shift_summary = summary
-	GameState.cash += int(summary.get("dish_earnings", 0)) + int(summary.get("anomaly_tips", 0))
+	GameState.cash += int(summary.get("dish_earnings", 0)) + int(summary.get("anomaly_tips", 0)) + int(summary.get("rack_bonus", 0))
 	_on_shift_finished(summary)
 
 func _on_shift_finished(summary: Dictionary) -> void:

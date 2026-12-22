@@ -158,6 +158,9 @@ func _recompute_preview() -> void:
 		LocalizationService.tr_key("ledger.tips_line", {
 			"amount": int(_shift_summary.get("anomaly_tips", 0))
 		}),
+		LocalizationService.tr_key("ledger.rack_line", {
+			"amount": int(_shift_summary.get("rack_bonus", 0))
+		}),
 		LocalizationService.tr_key("ledger.fine_line", {
 			"amount": int(_last_bill.get("hospital_fine", 0))
 		})
@@ -166,6 +169,9 @@ func _recompute_preview() -> void:
 		lines.append(LocalizationService.tr_key("ledger.hospital_upkeep", {
 			"amount": int(_last_bill.get("hospital_upkeep", 0))
 		}))
+	var cause := str(_shift_summary.get("jumpscare_source", ""))
+	if bool(_shift_summary.get("jumpscared", false)) and cause != "":
+		lines.append(LocalizationService.tr_key("ledger.cause_line", {"cause": LocalizationService.tr_key("jumpscare." + cause)}))
 	_income_lbl.text = "\n".join(lines)
 
 	_rent_cb.text = LocalizationService.tr_key("ledger.rent", {"cost": int(_last_bill.get("rent_cost", 0))})

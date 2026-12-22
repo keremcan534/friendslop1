@@ -24,6 +24,8 @@ const PREVIEW_PRESETS := [
 @onready var _endless_btn: Button = $Card/Margin/VBox/EndlessBtn
 @onready var _timeline_btn: Button = $Card/Margin/VBox/TimelineBtn
 @onready var _lang_btn: Button = $Card/Margin/VBox/LangBtn
+@onready var _captions_btn: Button = $Card/Margin/VBox/SettingsRow/CaptionsBtn
+@onready var _motion_btn: Button = $Card/Margin/VBox/SettingsRow/MotionBtn
 @onready var _preview_lbl: Label = $Card/Margin/VBox/PreviewRow/PreviewLabel
 @onready var _preview_opt: OptionButton = $Card/Margin/VBox/PreviewRow/PreviewOption
 @onready var _preview_btn: Button = $Card/Margin/VBox/PreviewRow/PreviewBtn
@@ -54,6 +56,8 @@ func _ready() -> void:
 		AudioManager.play_sfx("ui_click")
 		LocalizationService.toggle_locale()
 	)
+	_captions_btn.pressed.connect(_toggle_setting.bind("captions_enabled"))
+	_motion_btn.pressed.connect(_toggle_setting.bind("reduced_motion"))
 	_preview_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click")
 		var idx := clampi(_preview_opt.selected, 0, PREVIEW_PRESETS.size() - 1)
@@ -63,6 +67,11 @@ func _ready() -> void:
 	_quit_btn.pressed.connect(func(): quit_requested.emit())
 	if LocalizationService != null:
 		LocalizationService.locale_changed.connect(func(_l): refresh_texts())
+	refresh_texts()
+
+func _toggle_setting(key: String) -> void:
+	AudioManager.play_sfx("ui_click")
+	SettingsService.toggle(key)
 	refresh_texts()
 
 func set_save_availability(has_save: bool) -> void:
@@ -81,6 +90,8 @@ func refresh_texts() -> void:
 	_endless_btn.text = LocalizationService.tr_key("menu.endless")
 	_timeline_btn.text = LocalizationService.tr_key("menu.timeline")
 	_lang_btn.text = LocalizationService.tr_key("menu.language")
+	_captions_btn.text = LocalizationService.tr_key("settings.captions_on" if SettingsService.are_captions_enabled() else "settings.captions_off")
+	_motion_btn.text = LocalizationService.tr_key("settings.motion_reduced" if SettingsService.is_motion_reduced() else "settings.motion_full")
 	_preview_lbl.text = LocalizationService.tr_key("menu.preview_label")
 	_preview_btn.text = LocalizationService.tr_key("menu.preview_start")
 	_quit_btn.text = LocalizationService.tr_key("menu.quit")
