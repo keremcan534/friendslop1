@@ -61,6 +61,7 @@
 ### Content and presentation
 - Turkish is the default. Switch to English in the main menu. UI, story and anomaly text live under `data/locales/{tr,en}/`. Shared definitions live in `data/anomalies/`, `data/family/`, `data/modifiers/` and `data/seasons/`.
 - `VisualActor` loads numbered frames from `art/sprites/<entity_id>/<state>_01.png`. See the [art swap guide](docs/ART_SWAP_GUIDE.md) for replacement rules. Kitchen ambience follows the threat stage.
+- [DishroomView](scripts/shift/dishroom_view.gd) (`scenes/shift/dishroom_view.tscn`) shows the realistic 1933 dishroom as a room the player can look around in. The layers in `art/backgrounds/dishroom/` are rendered from [the Blender script](tools/blender/build_dishroom.py). It pans by mouse edge, A/D, arrows or touch drag, moves the shutter, switches the lamp and emits `prop_pressed`. It is not wired into the shift screen yet; run the scene on its own (F6) to try it.
 
 ## Persistence
 - [SaveManager](scripts/autoload/save_manager.gd) stores morning snapshots under `user://saves`. Continue loads the latest morning. Rewinding discards later snapshots and restarts the selected shift.

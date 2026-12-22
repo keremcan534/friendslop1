@@ -27,6 +27,10 @@
 - Added [STATE.md](STATE.md) and HISTORY.md using the CarDrift project format. Reconstructed the Milestone 1 entries from commits `6f376ac` through `7900068`.
 - Six snapshot assertions failed in the restricted environment. With writable Godot user data, all 10 suites passed all 264 assertions. Godot reported 17 leaked objects and 6 resources still in use on exit.
 
+## 2026-12-22 — Pre-rendered 3D dishroom view
+- Modelled the 1933 dishroom in Blender with a script and procedural materials, and rendered it as game layers: lit room, unlit room, shutter, depth and prop positions.
+- Added `DishroomView` and its shader: look left and right with parallax, sliding shutter, lamp flicker, mouse, keyboard and touch input. Added `tests/test_dishroom_view.gd`. The shift screen still uses the old background.
+
 ## 2026-12-22 — Three-wall shift pivot
 - Rebuilt the kitchen shift as a first-person station with `LEFT`, `CENTER` and `RIGHT` walls. Dirty dishes are now finite and come through the shutter in batches that can contain the Milestone 1 anomalies. The [pivot spec](docs/superpowers/specs/2026-12-22-three-wall-shift-pivot.md) describes the rules.
 - Added separate controllers for noise, vent, door, boiler pressure, shutter, sink water and clean rack under `scripts/systems/shift/`, driven by [KitchenShiftController](scripts/systems/shift/kitchen_shift_controller.gd). Added five shutter threats in `data/shutter_threats/`, seasonal `survival` blocks and Year 2+ survival scaling.

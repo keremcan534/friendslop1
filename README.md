@@ -60,3 +60,7 @@ godot --headless --path . --script res://tests/test_runner.gd -- --suite test_re
 - 3 Duvarlı Vardiya Ek Şartnamesi: `docs/superpowers/specs/2026-12-22-three-wall-shift-pivot.md`
 - Uygulama Planı: `docs/superpowers/plans/2026-12-22-milestone-1-vertical-slice.md`
 - Görsel Değiştirme Rehberi: `docs/ART_SWAP_GUIDE.md`
+- 3D Bulaşıkhane Sahnesi: `scenes/shift/dishroom_view.tscn` (Godot'da F6 ile tek başına açılır). Kaynağı `tools/blender/dishroom.blend`, katmanları yeniden üretmek için:
+  ```sh
+  blender -b --factory-startup -P tools/blender/build_dishroom.py
+  ```
