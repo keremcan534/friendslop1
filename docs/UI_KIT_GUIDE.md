@@ -1,6 +1,6 @@
 # Imperial Eye Arayüz Paketi (`art/ui/imperial_eye/`)
 
-Imperial Eye projesinden kalan arayüz görselleri. Oyunda serbestçe kullanabilirsiniz. Şu an hiçbir sahneye bağlı değildir.
+**Yedek paket.** Imperial Eye projesinden kalan arayüz görselleri ihtiyaç olursa diye burada durur. Oyun bunları kullanmaz ve hiçbir sahneye bağlı değildir.
 
 Toplu önizleme: [parçalar](ui_kit/preview_parts.jpg), [çerçeve ve düğmeler](ui_kit/preview_skins.jpg), [ikonlar](ui_kit/preview_icons.jpg).
 

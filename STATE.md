@@ -39,7 +39,7 @@
 ### Content and presentation
 - Turkish is the default. Switch to English in the main menu. UI, story and anomaly text live under `data/locales/{tr,en}/`. Shared definitions live in `data/anomalies/`, `data/family/`, `data/modifiers/` and `data/seasons/`.
 - `VisualActor` loads numbered frames from `art/sprites/<entity_id>/<state>_01.png`. See the [art swap guide](docs/ART_SWAP_GUIDE.md) for replacement rules. Kitchen ambience follows the threat stage.
-- `art/ui/imperial_eye/` holds shared interface art (frames, buttons, gauges, seals, icons) from the Imperial Eye project. No scene uses it yet. See the [UI kit guide](docs/UI_KIT_GUIDE.md).
+- `art/ui/imperial_eye/` holds shared interface art (frames, buttons, gauges, seals, icons) from the Imperial Eye project. It is a spare pack kept in reserve; no scene uses it. See the [UI kit guide](docs/UI_KIT_GUIDE.md).
 
 ## Persistence
 - [SaveManager](scripts/autoload/save_manager.gd) stores morning snapshots under `user://saves`. Continue loads the latest morning. Rewinding discards later snapshots and restarts the selected shift.
