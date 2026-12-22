@@ -75,4 +75,15 @@ func _run_all() -> void:
 	print("=== SUMMARY: %d suites, %d assertions, %d failures ===" % [suites_run, _assertions, _failures.size()])
 	for line in _failures:
 		print(line)
+	await _settle_audio()
 	quit(0 if _failures.is_empty() else 1)
+
+## Lets the audio thread let go of sounds the suites started; otherwise they count as leaks.
+## Real time on purpose: the first frame's delta contains the whole run, so a timer ends at once.
+func _settle_audio() -> void:
+	var audio := root.get_node_or_null("AudioManager")
+	if audio != null:
+		audio.shutdown()
+	var until := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < until:
+		await process_frame

@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]
 
+SettingsService="*res://scripts/autoload/settings_service.gd"
 LocalizationService="*res://scripts/autoload/localization_service.gd"
 ContentDB="*res://scripts/autoload/content_db.gd"
 PlatformService="*res://scripts/autoload/platform_service.gd"
