@@ -17,9 +17,31 @@
 
 ## Implemented Features
 
+### Three-wall kitchen shift
+- The player pans between `LEFT`, `CENTER` and `RIGHT` walls (`A`/`D`, arrow keys, or the buttons at the screen edges). A tool works only on the wall in view. Dirty dishes are finite: look through the peephole, then pull the shutter for the next batch. Anomalies arrive inside those batches.
+- [KitchenShiftController](scripts/systems/shift/kitchen_shift_controller.gd) owns the rules and runs on `advance(delta)`. [shift_scene.gd](scripts/shift/shift_scene.gd) is only the view. Every timing lives in `data/shift/`, `data/shutter_threats/` and the `survival` blocks in `data/seasons/seasons.json`.
+
+| Threat | Wall | Answer | Jumpscare key |
+| --- | --- | --- | --- |
+| Vent crawler | RIGHT | Hit the grate with the broom | `vent_monster` |
+| Doorway breather | LEFT | Light off until the footsteps fade | `door_monster` |
+| Boiler pressure | RIGHT | Hold the valve; steam fogs the peephole | `heat_valve` |
+| Staring too long | CENTER | Short looks only | `peephole_stare` |
+| Bell Watcher | CENTER | Service bell | `shutter_bell_watcher` |
+| Melody Fiend | CENTER | Hold the harmonica | `shutter_melody_fiend` |
+| Grease Gremlin | CENTER | Wet rag | `shutter_grease_gremlin` |
+| Blind Mimic | CENTER | Hold still, touch nothing | `shutter_blind_mimic` |
+| Fast Lunger | CENTER | Slam the shutter | `shutter_fast_lunger` |
+
+- Shared hazards: noise speeds every monster up. A neglected sink overflows, leaks to the left wall and shorts the light for a few seconds.
+- Clean plates fill the rack on the right. A bundle of 5 can be cashed in for a bonus (`rack_banking_mode` in `data/shift/shift_config.json`).
+- New upgrades: `clear_brass_peephole`, `wrapped_broom`, `brass_pressure_valve`, `oiled_shutter`.
+- Sound cues are panned by wall and have a visual tell and an optional directional caption. `SettingsService` stores captions and reduced motion in `user://settings.cfg`, apart from the saves.
+- Walls, props and monsters are drawn by code as placeholders. See the [pivot spec](docs/superpowers/specs/2026-12-22-three-wall-shift-pivot.md).
+
 ### Kitchen shift
 - Hold the left mouse button and drag the sponge across dishes to earn money. The fast sponge upgrade reduces the strokes required. Normal dishes and resolved anomalies count separately.
-- [ThreatController](scripts/systems/threat_controller.gd) advances through stages at 35, 70 and 100. A growing dirty pile accelerates the threat. The shutter and bell reduce it by 28 with a 3.5-second cooldown.
+- [ThreatController](scripts/systems/threat_controller.gd) advances through stages at 35, 70 and 100. A growing dirty pile accelerates the threat. The shutter slam and bell reduce it by 28 with a 3.5-second cooldown.
 - At 100, the kitchen threat triggers a jumpscare. Combat and genie encounters cap background threat at 90. A jumpscare disables scrubbing and earnings.
 
 ### Anomalies
@@ -45,12 +67,14 @@
 - **New Game and the main menu's Endless start clear the main slot** (`slot_1`). Season Preview clears only `preview`.
 
 ## Verification
+- 2026-12-22 (three-wall shift) — Godot 4.8 stable passed 14 headless suites with 1439 assertions and zero failures, and reported no leaked objects or resources at exit. The game was also run with rendering and real mouse and key events from the main menu through a shift, a jumpscare, the ledger and the shop at 1280 × 720. Not tested: touch hardware, audible sound balance, a packaged build and a full campaign played by a person.
 - 2026-12-22 — Godot 4.8 stable passed 10 headless suites with 264 assertions and zero failures with writable user data. Coverage includes boot, localization, economy, saves, encounters, shifts, home, shop, audiovisual components and end-to-end flow.
-- Godot reported 17 leaked ObjectDB instances and 6 resources still in use at shutdown. The cause remains open. This run did not verify interactive gameplay or a packaged build.
+- That earlier run reported 17 leaked ObjectDB instances and 6 resources still in use at shutdown. The cause was sounds still playing at quit; it is fixed. That run did not verify interactive gameplay or a packaged build.
 - From the project root, run `godot --headless --path . --script res://tests/test_runner.gd` with Godot 4.8 on PATH. Append `-- --suite test_review_fixes` to run only the review regressions.
 
 ## Next Up / Active Focus (Milestone 2 Candidates)
-- Identify and fix the 17 leaked ObjectDB instances and 6 resources still in use on shutdown.
+- Replace the code-drawn walls and props with the final wide kitchen picture through `WallBackdrop` and `data/shift/wall_layout.json`.
+- Tune the three-wall shift with real players. The current numbers come from a simulated player.
 - Run an interactive playtest pass across normal shifts, all 5 anomalies, timeline rewind, Day 60 ending, and Year 2+ endless play.
 - Replace placeholder visuals with final Rubber Hose sprites following [docs/ART_SWAP_GUIDE.md](docs/ART_SWAP_GUIDE.md).
 - Replace the in-memory `PlatformService` stub with real Steamworks integration and verify a packaged Windows build.

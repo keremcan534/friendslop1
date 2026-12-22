@@ -26,3 +26,12 @@
 ## 2026-12-22 — Project documentation and verification
 - Added [STATE.md](STATE.md) and HISTORY.md using the CarDrift project format. Reconstructed the Milestone 1 entries from commits `6f376ac` through `7900068`.
 - Six snapshot assertions failed in the restricted environment. With writable Godot user data, all 10 suites passed all 264 assertions. Godot reported 17 leaked objects and 6 resources still in use on exit.
+
+## 2026-12-22 — Three-wall shift pivot
+- Rebuilt the kitchen shift as a first-person station with `LEFT`, `CENTER` and `RIGHT` walls. Dirty dishes are now finite and come through the shutter in batches that can contain the Milestone 1 anomalies. The [pivot spec](docs/superpowers/specs/2026-12-22-three-wall-shift-pivot.md) describes the rules.
+- Added separate controllers for noise, vent, door, boiler pressure, shutter, sink water and clean rack under `scripts/systems/shift/`, driven by [KitchenShiftController](scripts/systems/shift/kitchen_shift_controller.gd). Added five shutter threats in `data/shutter_threats/`, seasonal `survival` blocks and Year 2+ survival scaling.
+- Added four shop upgrades, the "new tonight" briefing, and rack bonus and jumpscare cause lines in the ledger. All new text exists in Turkish and English. The Day 1 chef's note now explains the peephole.
+- Added 27 generated sound cues, left and right wall buses, looped sounds, directional captions and `SettingsService` for captions and reduced motion.
+- Replaced `scenes/shift/service_window.tscn` and its script with `scripts/shift/room/`. Sponge strokes now depend on drag distance instead of the number of mouse events.
+- Fixed the shutdown leak: sounds still playing at quit were counted as leaked. The game and the test runner now stop them first.
+- Added `test_shift_controllers`, `test_shutter_threats`, `test_kitchen_shift` and `test_shift_view`. All 14 suites passed 1439 assertions with zero failures and no leak report.

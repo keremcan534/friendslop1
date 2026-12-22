@@ -36,3 +36,9 @@ art/sprites/<entity_id>/<state>_03.png
   - `audio/sfx/*.wav` (`scrub`, `clean_ding`, `bell`, `shutter_slam`, `parry_clang`, `bite_crunch`, `genie_whoosh`, `ui_click`, `jumpscare`)
   - `audio/ambience/kitchen_stage_0.wav` .. `kitchen_stage_3.wav`
   - Yeniden sentezlemek için: `python tools/generate_audio_assets.py`
+
+## 4. 3 Duvarlı Mutfak
+- **Nesneler:** Duvarlardaki nesneler şimdilik kodla çizilir (`scripts/shift/room/prop_painter.gd`). `art/sprites/<id>/idle_01.png` eklenirse o nesne için çizim yerine bu görsel kullanılır. `id` değerleri, duvarları, konumları ve boyutları `data/shift/wall_layout.json` dosyasındadır.
+- **Dikkat:** Görsel konan nesne tek durumludur. İbre, kepenk açıklığı veya kapıdaki gölge gibi değişen durumları görselle göstermek için `RoomProp` genişletilmelidir.
+- **Arka plan:** `scripts/shift/room/wall_backdrop.gd` ayrı bir düğümdür. Geniş tek kare arka plan buraya konur; oyun kuralları ona bağlı değildir. Bakış yönü `set_look`, lamba `set_lamp`, kepenk `set_shutter` ile bildirilir.
+- **Jumpscare yüzleri:** `art/sprites/<jumpscare anahtarı>/jumpscare_01.png` (örneğin `vent_monster`) eklenirse kodla çizilen yüzün yerini alır.

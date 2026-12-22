@@ -3,7 +3,7 @@
 **Godot 4.8 (2D)** üzerinde geliştirilmiş, **1930'lar Rubber Hose Animation** sanat tarzında, **FNAF** korku/panik gerilimini **Papers, Please** geçim ve aile hayatta kalma baskısıyla birleştiren tek oyunculu Steam oyunu (Milestone 1 — Modüler Dikey Dilim).
 
 ## Özellikler (Milestone 1)
-- **Hibrit Bulaşıkhane Vardiyası:** Fareyle süngeri tabakların üstünde gezdirerek bulaşık yıkama, tabak başına kazanç, mesai sayacı, vardiya başı servis notları ve üstteki karanlık servis penceresinde tırmanan arka plan mutfak tehdidi (**Kepengi Çek & Zili Çal** FNAF karşı hamlesi + tam ekran jumpscare).
+- **3 Duvarlı Bulaşıkhane Vardiyası:** Lavabonun başında sol, orta ve sağ duvara bakarak çalışırsın. Delikten bak, kepengi çek, gelen partiyi yıka, temiz tabakları istifle. Bu sırada kapıdaki nefesi, havalandırmayı, kazan basıncını ve kepengin arkasındaki 5 canavarı idare et. Her gürültü hepsini hızlandırır.
 - **5 Oynanabilir Anomali Arketipi:**
   1. **Dişli Tencere (`combat`):** Saldırı pozunda Sağ Tık / Boşluk ile savuştur, sersemleyince süngerle kazı (3 ısırık = jumpscare).
   2. **Mühürlü Göz Tabağı (`puzzle`):** Gözlerin gösterdiği mühür sırasını doğru temizle.
@@ -38,6 +38,16 @@ godot --headless --path . --script res://tests/test_runner.gd -- --suite test_re
 
 ## Kontroller
 - **Sol Tık Sürükle:** Tabak veya Sihirli Lamba ovuşturma.
+- **`A` / `D`, ok tuşları, `Q` / `E` veya kenar düğmeleri:** Sol, orta ve sağ duvar arasında dönme.
+- Odadaki her alete tıklayabilir ya da üstünde yazan tuşa basabilirsin. Tuşlar baktığın duvara göre değişir:
+
+  | Duvar | Tuşlar |
+  | --- | --- |
+  | Sol | `1` ışık ve ısı |
+  | Orta | `W` delikten bak (basılı tut), `S` kepengi çek, `1` zil, `2` mızıka (basılı tut), `3` ıslak bez, `4` kepengi çarp, `5` kıpırdama, `6` camı sil, `7` tıpa |
+  | Sağ | `1` süpürge, `2` vana (basılı tut), `3` istifle ve paraya çevir |
+
+- **`C`:** Yönlü ses altyazılarını açma / kapama. Ana menüde de bir düğmesi vardır; yanındaki **Az Hareket** seçeneği sarsıntıyı ve kaymayı kapatır.
 - **Sağ Tık / `Space`:** Dişli Tencere savaşında savuşturma (Parry).
 - **`Esc`:** Zaman çizelgesi penceresini kapatma / Ana Menüye dönme.
 - **Hızlı Mevsim Önizleme:** Ana menüden doğrudan İlkbahar (Gün 1), Yaz Klima (Gün 16), Sonbahar (Gün 31), Kış Isınma (Gün 46), Final (Gün 60) veya Sonsuz Yıl 2 (Gün 61) başlatılabilir.
@@ -47,5 +57,6 @@ godot --headless --path . --script res://tests/test_runner.gd -- --suite test_re
 - Güncel Durum: `STATE.md`
 - Değişiklik Geçmişi: `HISTORY.md`
 - Tasarım Dokümanı: `docs/superpowers/specs/2026-12-22-rubber-hose-dishwasher-design.md`
+- 3 Duvarlı Vardiya Ek Şartnamesi: `docs/superpowers/specs/2026-12-22-three-wall-shift-pivot.md`
 - Uygulama Planı: `docs/superpowers/plans/2026-12-22-milestone-1-vertical-slice.md`
 - Görsel Değiştirme Rehberi: `docs/ART_SWAP_GUIDE.md`
