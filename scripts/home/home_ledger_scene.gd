@@ -13,6 +13,7 @@ signal rewind_requested()
 @onready var _food_half_cb: CheckBox = $LedgerPaper/Margin/VBox/Columns/LeftCol/FoodRow/FoodHalf
 @onready var _food_none_cb: CheckBox = $LedgerPaper/Margin/VBox/Columns/LeftCol/FoodRow/FoodNone
 @onready var _warn_lbl: Label = $LedgerPaper/Margin/VBox/Columns/LeftCol/WarningLabel
+@onready var _debt_lbl: Label = $LedgerPaper/Margin/VBox/Columns/LeftCol/DebtLabel
 @onready var _family_box: VBoxContainer = $LedgerPaper/Margin/VBox/Columns/RightCol/FamilyList
 @onready var _event_lbl: Label = $LedgerPaper/Margin/VBox/Columns/RightCol/EventPanel/EventLabel
 @onready var _rewind_btn: Button = $LedgerPaper/Margin/VBox/Footer/RewindBtn
@@ -83,6 +84,9 @@ func get_displayed_seasonal_cost() -> int:
 
 func get_last_game_over_reason() -> String:
 	return _last_game_over_reason
+
+func get_debt_display_text() -> String:
+	return _debt_lbl.text if _debt_lbl != null else ""
 
 func _build_family_rows() -> void:
 	for ch in _family_box.get_children():
@@ -184,13 +188,23 @@ func _recompute_preview() -> void:
 		var info: Label = _medicine_cbs[mid]["info"]
 		var cb: CheckBox = _medicine_cbs[mid]["cb"]
 		var status_txt := LocalizationService.tr_key("status." + str(m.get("status", "ok")))
-		info.text = "%s — HP:%d | Moral:%d (%s)" % [
-			LocalizationService.tr_key("family." + mid),
-			int(m.get("health", 0)),
-			int(m.get("morale", 0)),
-			status_txt
-		]
+		info.text = LocalizationService.tr_key("ledger.family_row", {
+			"name": LocalizationService.tr_key("family." + mid),
+			"hp": int(m.get("health", 0)),
+			"morale": int(m.get("morale", 0)),
+			"status": status_txt
+		})
 		cb.text = LocalizationService.tr_key("ledger.medicine", {"cost": med_unit})
+
+	var projected_debt_add := int(_last_bill.get("debt_added", 0))
+	if not bool(_selections.get("pay_rent", false)):
+		projected_debt_add += int(_last_bill.get("rent_cost", 0))
+	if _debt_lbl != null:
+		_debt_lbl.text = LocalizationService.tr_key("ledger.debt_status", {
+			"debt": GameState.debt,
+			"added": projected_debt_add,
+			"limit": EconomyCalculator.DEBT_FIRED_THRESHOLD
+		})
 
 	var can_afford := bool(_last_bill.get("can_afford", false))
 	_warn_lbl.visible = not can_afford

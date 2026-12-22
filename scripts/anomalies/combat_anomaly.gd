@@ -124,7 +124,12 @@ func _refresh_ui() -> void:
 	_title_lbl.text = ContentDB.get_anomaly_display_name(anomaly_id)
 	_hint_lbl.text = str(LocalizationService.get_locale_bundle("anomalies").get("combat_hint", ""))
 	_scrub_bar.value = _scrub_progress * 100.0
-	_bites_lbl.text = "Isırık / Bites: %d / %d  [%s]" % [_bites_taken, MAX_BITES, _phase.to_upper()]
+	_bites_lbl.text = LocalizationService.tr_key("combat.bites_label", {
+		"taken": _bites_taken,
+		"max": MAX_BITES,
+		"phase": _phase.to_upper()
+	})
 	_parry_btn.text = LocalizationService.tr_key("shift.parry_btn")
 	_parry_btn.disabled = (_phase != "telegraph")
+	_scrub_btn.text = LocalizationService.tr_key("combat.scrub_btn")
 	_scrub_btn.disabled = (_phase != "stunned")

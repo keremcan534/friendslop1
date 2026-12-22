@@ -96,7 +96,7 @@ static func apply_evening_resolution(state: Node, selections: Dictionary) -> Dic
 	var shift_summary: Dictionary = state.last_shift_summary
 	if bool(shift_summary.get("jumpscared", false)):
 		state.consecutive_failed_shifts += 1
-	else:
+	elif int(shift_summary.get("dishes_washed", 0)) + int(shift_summary.get("anomalies_resolved", 0)) >= 1:
 		state.consecutive_failed_shifts = 0
 
 	var food_tier := str(selections.get("food_tier", "none"))

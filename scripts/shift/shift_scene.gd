@@ -32,6 +32,7 @@ var time_remaining: float = DEFAULT_SHIFT_DURATION
 var shift_running: bool = false
 var dirty_pile_count: int = 2
 var dishes_washed: int = 0
+var anomalies_resolved: int = 0
 var dish_earnings: int = 0
 var anomaly_tips: int = 0
 var story_choices: Dictionary = {}
@@ -41,6 +42,9 @@ var _active_anomaly: Node = null
 var _side_interrupt_node: Node = null
 var _pile_spawn_timer: float = 0.0
 var _anomaly_counter: int = 0
+var _last_spawn_was_anomaly: bool = false
+var _normal_dishes_since_anomaly: int = 0
+var _last_jumpscare_source: String = ""
 var _current_note: Dictionary = {}
 var _jumpscared: bool = false
 var _shift_emitted: bool = false
@@ -65,10 +69,14 @@ func start_shift(custom_duration: float = DEFAULT_SHIFT_DURATION) -> void:
 	time_remaining = shift_duration
 	dirty_pile_count = 3
 	dishes_washed = 0
+	anomalies_resolved = 0
 	dish_earnings = 0
 	anomaly_tips = 0
 	story_choices = {}
 	_anomaly_counter = 0
+	_last_spawn_was_anomaly = false
+	_normal_dishes_since_anomaly = 0
+	_last_jumpscare_source = ""
 	_jumpscared = false
 	_shift_emitted = false
 	_pile_spawn_timer = 5.5
@@ -177,10 +185,23 @@ func _spawn_next_item() -> void:
 					return
 	_spawn_normal_dish()
 
+func should_force_normal_after_anomaly() -> bool:
+	return _last_spawn_was_anomaly
+
+func get_last_jumpscare_source() -> String:
+	return _last_jumpscare_source
+
+func has_active_sink_item() -> bool:
+	return (_active_dish != null and is_instance_valid(_active_dish)) or (_active_anomaly != null and is_instance_valid(_active_anomaly))
+
 func _should_spawn_anomaly_now() -> bool:
-	# Guarantee encountering anomalies frequently in the vertical slice
-	var total_handled := dishes_washed + _anomaly_counter
-	if total_handled > 0 and total_handled % 2 == 1:
+	# Always return to normal dishwashing right after an anomaly so players never get trapped in 100% anomalies
+	if _last_spawn_was_anomaly:
+		return false
+	if _normal_dishes_since_anomaly == 0:
+		return false
+	# Guarantee encountering an anomaly after 1–2 normal dishes so every shift stays lively
+	if _normal_dishes_since_anomaly >= 2:
 		return true
 	var season_def := ContentDB.get_season_for_day(GameState.day_in_year)
 	var chance := float(season_def.get("anomaly_chance", 0.3))
@@ -201,6 +222,7 @@ func _pick_next_anomaly_def() -> Dictionary:
 	return all[idx]
 
 func _spawn_normal_dish() -> void:
+	_last_spawn_was_anomaly = false
 	threat_controller.active_archetype = ""
 	_scrub_hint.visible = true
 	var plate = DISH_PLATE_SCENE.instantiate()
@@ -221,6 +243,7 @@ func _spawn_normal_dish() -> void:
 
 func _on_normal_dish_cleaned(wage: int) -> void:
 	dishes_washed += 1
+	_normal_dishes_since_anomaly += 1
 	dish_earnings += wage
 	dirty_pile_count = maxi(0, dirty_pile_count - 1)
 	_refresh_clock_and_counts()
@@ -228,6 +251,8 @@ func _on_normal_dish_cleaned(wage: int) -> void:
 
 func mount_anomaly(anomaly_node: Node, archetype: String) -> void:
 	_clear_sink()
+	_last_spawn_was_anomaly = true
+	_normal_dishes_since_anomaly = 0
 	_scrub_hint.visible = false
 	threat_controller.active_archetype = archetype
 	_active_anomaly = anomaly_node
@@ -242,16 +267,19 @@ func _on_anomaly_resolved(result: Dictionary) -> void:
 	var affinity_delta := int(result.get("affinity_delta", 0))
 	if aid != "" and affinity_delta != 0:
 		GameState.add_affinity(aid, affinity_delta)
-	var threat_delta := float(result.get("threat_delta", 0.0))
-	if threat_delta != 0.0:
-		threat_controller.add_threat(threat_delta)
 
 	if bool(result.get("trigger_jumpscare", false)):
 		trigger_jumpscare(aid if aid != "" else "kitchen_shadow", false)
 		return
 
+	var threat_delta := float(result.get("threat_delta", 0.0))
+	if threat_delta != 0.0:
+		threat_controller.add_threat(threat_delta)
+
+	_last_spawn_was_anomaly = true
+	_normal_dishes_since_anomaly = 0
 	if bool(result.get("success", false)):
-		dishes_washed += 1
+		anomalies_resolved += 1
 		anomaly_tips += int(result.get("reward", 0))
 		dirty_pile_count = maxi(0, dirty_pile_count - 1)
 
@@ -296,7 +324,10 @@ func trigger_jumpscare(source_id: String = "kitchen_shadow", instant: bool = fal
 	if _jumpscared:
 		return
 	_jumpscared = true
+	_last_jumpscare_source = source_id
 	shift_running = false
+	_clear_sink()
+	_clear_side_interrupt()
 	AudioManager.stop_all_ambience()
 	_jumpscare_overlay.trigger(source_id, instant)
 
@@ -308,11 +339,14 @@ func _complete_shift(was_jumpscared: bool) -> void:
 		return
 	_shift_emitted = true
 	shift_running = false
+	_clear_sink()
+	_clear_side_interrupt()
 	AudioManager.stop_all_ambience()
 	var fam_cfg := ContentDB.get_family_config()
 	var fine := int(fam_cfg.get("hospital_fine_on_jumpscare", 22)) if was_jumpscared else 0
 	var summary := {
 		"dishes_washed": dishes_washed,
+		"anomalies_resolved": anomalies_resolved,
 		"dish_earnings": dish_earnings,
 		"anomaly_tips": anomaly_tips,
 		"jumpscared": was_jumpscared,
@@ -325,9 +359,13 @@ func _complete_shift(was_jumpscared: bool) -> void:
 
 func _clear_sink() -> void:
 	if _active_dish != null and is_instance_valid(_active_dish):
+		if _active_dish.get_parent() != null:
+			_active_dish.get_parent().remove_child(_active_dish)
 		_active_dish.queue_free()
 	_active_dish = null
 	if _active_anomaly != null and is_instance_valid(_active_anomaly):
+		if _active_anomaly.get_parent() != null:
+			_active_anomaly.get_parent().remove_child(_active_anomaly)
 		_active_anomaly.queue_free()
 	_active_anomaly = null
 
@@ -364,4 +402,6 @@ func _refresh_clock_and_counts() -> void:
 	var sym := LocalizationService.tr_key("currency.symbol")
 	_cash_label.text = "%s%d (+%s%d)" % [sym, GameState.cash, sym, dish_earnings + anomaly_tips]
 	_dirty_stack_label.text = LocalizationService.tr_key("shift.dirty_stack", {"count": dirty_pile_count})
-	_clean_rack_label.text = LocalizationService.tr_key("shift.clean_rack", {"count": dishes_washed})
+	_clean_rack_label.text = LocalizationService.tr_key("shift.clean_rack", {"count": dishes_washed + anomalies_resolved})
+	if _finish_early_btn != null:
+		_finish_early_btn.disabled = (dishes_washed + anomalies_resolved < 1 and time_remaining > 0.0)

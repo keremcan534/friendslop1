@@ -104,6 +104,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Yemek Yok"
 
+[node name="DebtLabel" type="Label" parent="LedgerPaper/Margin/VBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.72, 0.42, 1)
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+text = "Borç: ₺0 (+₺0) | Kovulma Sınırı: ₺120"
+
 [node name="WarningLabel" type="Label" parent="LedgerPaper/Margin/VBox/Columns/LeftCol"]
 visible = false
 layout_mode = 2

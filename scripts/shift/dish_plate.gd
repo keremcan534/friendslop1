@@ -60,7 +60,7 @@ func scrub_at_local_pos(local_pos: Vector2, radius: float = 48.0) -> float:
 				continue
 			var d := local_pos.distance_to(_cell_center(gx, gy))
 			if d <= radius:
-				var strength := 1.0 * _scrub_speed_mult
+				var strength := 0.38 * _scrub_speed_mult
 				_cells[idx] = maxf(0.0, _cells[idx] - strength)
 				changed = true
 	if changed:

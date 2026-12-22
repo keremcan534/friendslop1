@@ -17,9 +17,10 @@ func run(t) -> void:
 		clean_hits["wage"] = w
 	)
 	var cov := 0.0
-	for gy in range(4):
-		for gx in range(4):
-			cov = plate.scrub_at_local_pos(Vector2(-75 + gx * 50, -75 + gy * 50), 60.0)
+	for _pass in range(3):
+		for gy in range(4):
+			for gx in range(4):
+				cov = plate.scrub_at_local_pos(Vector2(-75 + gx * 50, -75 + gy * 50), 60.0)
 	t.assert_true(cov >= 0.95, "scrubbing all cells reaches >= 0.95 coverage")
 	t.assert_eq(clean_hits["count"], 1, "cleaned emitted exactly once")
 	t.assert_eq(clean_hits["wage"], 6, "cleaned emits exact base wage")

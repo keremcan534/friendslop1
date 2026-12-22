@@ -50,16 +50,28 @@ func show_menu() -> void:
 	menu.set_save_availability(not snaps.is_empty())
 	menu.new_game_requested.connect(func(): start_new_run(1, 1, false))
 	menu.continue_requested.connect(func():
+		save_slot = SaveManager.DEFAULT_SLOT
 		var latest := SaveManager.get_latest_snapshot_id(save_slot, save_base_dir)
 		if latest != "":
 			rewind_to_snapshot_id(latest)
 	)
 	menu.endless_requested.connect(func(): start_new_run(2, 1, true))
-	menu.timeline_requested.connect(func(): _open_timeline())
-	menu.preview_requested.connect(func(y: int, d: int, endless: bool): start_new_run(y, d, endless))
+	menu.timeline_requested.connect(func():
+		save_slot = SaveManager.DEFAULT_SLOT
+		_open_timeline()
+	)
+	menu.preview_requested.connect(func(y: int, d: int, endless: bool): start_preview_run(y, d, endless))
 	menu.quit_requested.connect(func(): get_tree().quit())
 
 func start_new_run(start_year: int = 1, start_day: int = 1, endless: bool = false) -> void:
+	save_slot = SaveManager.DEFAULT_SLOT
+	SaveManager.clear_slot(save_slot, save_base_dir)
+	GameState.start_new_game(start_year, start_day, endless)
+	_begin_current_day_shift()
+
+func start_preview_run(start_year: int = 1, start_day: int = 1, endless: bool = false) -> void:
+	save_slot = "preview"
+	SaveManager.clear_slot(save_slot, save_base_dir)
 	GameState.start_new_game(start_year, start_day, endless)
 	_begin_current_day_shift()
 
@@ -118,6 +130,7 @@ func _open_timeline() -> void:
 func rewind_to_snapshot_id(snapshot_id: String) -> void:
 	var res := SaveManager.rewind_to_snapshot(snapshot_id, save_slot, save_base_dir)
 	if bool(res.get("ok", false)):
+		SaveManager.truncate_after_snapshot(snapshot_id, save_slot, save_base_dir)
 		_begin_current_day_shift()
 
 func _input(event: InputEvent) -> void:

@@ -39,6 +39,23 @@ func _process(delta: float) -> void:
 		s.y *= (1.0 - pulse * 0.85)
 	_sprite.scale = s
 
+func extract_png_names_from_entries(entries: Array) -> Array[String]:
+	var seen: Dictionary = {}
+	var out: Array[String] = []
+	for raw in entries:
+		var fname := str(raw)
+		var lower := fname.to_lower()
+		var png_name := ""
+		if lower.ends_with(".png.import"):
+			png_name = fname.substr(0, fname.length() - 7)
+		elif lower.ends_with(".png"):
+			png_name = fname
+		if png_name != "" and not seen.has(png_name):
+			seen[png_name] = true
+			out.append(png_name)
+	out.sort()
+	return out
+
 func set_entity(new_entity_id: String) -> void:
 	entity_id = new_entity_id
 	_state_frames.clear()
@@ -47,20 +64,28 @@ func set_entity(new_entity_id: String) -> void:
 		frames.remove_animation("default")
 
 	var folder := "res://art/sprites/" + entity_id
+	var raw_entries: Array = []
+	if ResourceLoader.exists(folder) or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(folder)):
+		var listed := ResourceLoader.list_directory(folder)
+		for entry in listed:
+			raw_entries.append(entry)
 	var dir := DirAccess.open(folder)
-	var grouped: Dictionary = {}
 	if dir != null:
 		dir.list_dir_begin()
 		var fname := dir.get_next()
 		while fname != "":
-			if not dir.current_is_dir() and fname.to_lower().ends_with(".png"):
-				var stem := fname.get_basename()
-				var state := _extract_state_name(stem)
-				if not grouped.has(state):
-					grouped[state] = []
-				grouped[state].append(folder + "/" + fname)
+			if not dir.current_is_dir():
+				raw_entries.append(fname)
 			fname = dir.get_next()
 		dir.list_dir_end()
+
+	var grouped: Dictionary = {}
+	for png_name in extract_png_names_from_entries(raw_entries):
+		var stem := png_name.get_basename()
+		var state := _extract_state_name(stem)
+		if not grouped.has(state):
+			grouped[state] = []
+		grouped[state].append(folder + "/" + png_name)
 
 	for state in grouped.keys():
 		var paths: Array = grouped[state]

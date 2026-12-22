@@ -18,6 +18,7 @@ func _ready() -> void:
 func open_timeline(snapshots: Array[Dictionary]) -> void:
 	visible = true
 	_title_lbl.text = LocalizationService.tr_key("menu.timeline")
+	_close_btn.text = LocalizationService.tr_key("timeline.close")
 	for ch in _list_box.get_children():
 		ch.queue_free()
 	var sym := LocalizationService.tr_key("currency.symbol")
@@ -26,13 +27,13 @@ func open_timeline(snapshots: Array[Dictionary]) -> void:
 		var season_txt := LocalizationService.tr_key("season." + str(s.get("season_id", "spring")))
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(0, 48)
-		btn.text = "Yıl %d • Gün %d (%s) — %s%d" % [
-			int(s.get("year", 1)),
-			int(s.get("day_in_year", 1)),
-			season_txt,
-			sym,
-			int(s.get("cash", 0))
-		]
+		btn.text = LocalizationService.tr_key("timeline.row", {
+			"year": int(s.get("year", 1)),
+			"day": int(s.get("day_in_year", 1)),
+			"season": season_txt,
+			"sym": sym,
+			"cash": int(s.get("cash", 0))
+		})
 		var captured := sid
 		btn.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")

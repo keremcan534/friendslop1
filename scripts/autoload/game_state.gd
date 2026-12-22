@@ -138,7 +138,9 @@ func from_dict(data: Dictionary) -> void:
 	family = {}
 	var raw_fam = data.get("family", {})
 	if raw_fam is Dictionary:
-		family = raw_fam.duplicate(true)
+		for k in raw_fam.keys():
+			if raw_fam[k] is Dictionary:
+				family[str(k)] = (raw_fam[k] as Dictionary).duplicate(true)
 	if family.is_empty():
 		_init_family()
 
@@ -146,8 +148,10 @@ func from_dict(data: Dictionary) -> void:
 	story_flags = data.get("story_flags", {}).duplicate(true) if data.get("story_flags") is Dictionary else {}
 
 	owned_upgrades = []
-	for u in data.get("owned_upgrades", []):
-		owned_upgrades.append(str(u))
+	var raw_upg = data.get("owned_upgrades", [])
+	if raw_upg is Array:
+		for u in raw_upg:
+			owned_upgrades.append(str(u))
 
 	active_day_effects = data.get("active_day_effects", {}).duplicate(true) if data.get("active_day_effects") is Dictionary else {}
 	last_shift_summary = data.get("last_shift_summary", {}).duplicate(true) if data.get("last_shift_summary") is Dictionary else {}

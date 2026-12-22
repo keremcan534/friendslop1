@@ -150,6 +150,7 @@ func _refresh_ui() -> void:
 	var showing_outcome := not _pending_result.is_empty()
 	_wishes_box.visible = _genie_emerged and not showing_outcome
 	_confirm_btn.visible = showing_outcome
+	_confirm_btn.text = LocalizationService.tr_key("genie.confirm_btn")
 
 	if not _genie_emerged:
 		_speech_lbl.text = LocalizationService.tr_key("shift.rub_lamp_hint")
