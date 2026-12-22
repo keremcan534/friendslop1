@@ -49,3 +49,4 @@ godot --headless --path . --script res://tests/test_runner.gd -- --suite test_re
 - Tasarım Dokümanı: `docs/superpowers/specs/2026-12-22-rubber-hose-dishwasher-design.md`
 - Uygulama Planı: `docs/superpowers/plans/2026-12-22-milestone-1-vertical-slice.md`
 - Görsel Değiştirme Rehberi: `docs/ART_SWAP_GUIDE.md`
+- Arayüz Görsel Paketi: `docs/UI_KIT_GUIDE.md`
