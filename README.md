@@ -14,21 +14,26 @@
 - **Çift Dil (TR + EN):** Varsayılan Türkçe, ana menüden tek tıkla İngilizce.
 
 ## Çalıştırma
-Godot 4.8-stable bu bilgisayarda `%LOCALAPPDATA%\Godot4\` klasörüne kuruludur.
+**Godot 4.8-stable** gereklidir. Komutları depo kök klasöründen çalıştırın (`godot` sistem `PATH` değişkeninde tanımlı değilse kendi bilgisayarınızdaki Godot 4.8 yürütülebilir dosyasının — Windows'ta headless testler için `_console.exe` — yolunu kullanın):
 
 **Oyunu Başlatmak İçin:**
-```powershell
-& "$env:LOCALAPPDATA\Godot4\Godot_v4.8-stable_win64.exe" --path d:\friendslop
+```sh
+godot --path .
 ```
 
 **Godot Editöründe Açmak İçin:**
-```powershell
-& "$env:LOCALAPPDATA\Godot4\Godot_v4.8-stable_win64.exe" --editor --path d:\friendslop
+```sh
+godot --editor --path .
 ```
 
 **Headless Otomatik Testleri Çalıştırmak İçin:**
-```powershell
-& "$env:LOCALAPPDATA\Godot4\Godot_v4.8-stable_win64_console.exe" --headless --path d:\friendslop --script res://tests/test_runner.gd
+```sh
+godot --headless --path . --script res://tests/test_runner.gd
+```
+
+**Sadece Regresyon Testlerini Çalıştırmak İçin:**
+```sh
+godot --headless --path . --script res://tests/test_runner.gd -- --suite test_review_fixes
 ```
 
 ## Kontroller
@@ -38,6 +43,9 @@ Godot 4.8-stable bu bilgisayarda `%LOCALAPPDATA%\Godot4\` klasörüne kuruludur.
 - **Hızlı Mevsim Önizleme:** Ana menüden doğrudan İlkbahar (Gün 1), Yaz Klima (Gün 16), Sonbahar (Gün 31), Kış Isınma (Gün 46), Final (Gün 60) veya Sonsuz Yıl 2 (Gün 61) başlatılabilir.
 
 ## Dokümantasyon
+- Katkı & AI Ajan Kuralları: `AGENTS.md`
+- Güncel Durum: `STATE.md`
+- Değişiklik Geçmişi: `HISTORY.md`
 - Tasarım Dokümanı: `docs/superpowers/specs/2026-12-22-rubber-hose-dishwasher-design.md`
 - Uygulama Planı: `docs/superpowers/plans/2026-12-22-milestone-1-vertical-slice.md`
 - Görsel Değiştirme Rehberi: `docs/ART_SWAP_GUIDE.md`

@@ -1,0 +1,28 @@
+# Rubber Hose Dishwasher — Change History
+
+## 2026-12-22 — Milestone 1 — Design and project setup
+- Wrote the [game design](docs/superpowers/specs/2026-12-22-rubber-hose-dishwasher-design.md) and [vertical slice plan](docs/superpowers/plans/2026-12-22-milestone-1-vertical-slice.md). Defined the kitchen shift, family budget and four-season campaign.
+- Set up the Godot 4.8 project and headless test runner. Added Turkish and English content, shared data loading and a Steam service stub.
+
+## 2026-12-22 — Milestone 1 — Run state, saves and presentation
+- Added GameState, EconomyCalculator and EndlessScaler for household finances and year progression. Added morning snapshots and timeline loading through SaveManager.
+- Added VisualActor for interchangeable sprite sequences, vintage film shaders and AudioManager for staged kitchen ambience and sound effects.
+
+## 2026-12-22 — Milestone 1 — Kitchen shift and anomalies
+- Built the shift timer, sink scrubbing, dish earnings, service window, escalating threat, shutter and bell response, and jumpscare overlay.
+- Introduced AnomalyBase with the pot parry and seal puzzle. Added the kettle riddle, mug conversation, genie wishes and side interruption banner.
+
+## 2026-12-22 — Milestone 1 — Family ledger and full game flow
+- Added evening spending decisions, family outcomes, seasonal upgrades, game over and the transition from the first year into endless play.
+- Connected the main menu, shift, ledger, shop and endings through MainFlow. Added Continue, timeline rewind and season previews.
+- Documented launch steps, controls and tests in the [README](README.md) and sprite replacement in the [art swap guide](docs/ART_SWAP_GUIDE.md).
+
+## 2026-12-22 — Milestone 1 — Code review fixes
+- Fixed exported sprite discovery and duplicate frames. Restored normal dishes between anomalies, separated their counters and made the fast sponge upgrade affect scrubbing.
+- Isolated preview saves, cleared stale history on new runs, removed future snapshots after rewind and rejected incomplete snapshots before changing live state.
+- Fixed kettle jumpscare attribution, blocked earnings during jumpscares and preserved the failed-shift streak when skipping an empty shift.
+- Added debt projections and the dismissal threshold to the ledger. Fixed locale fallback and remaining Turkish labels in English mode. Added [regression tests](tests/test_review_fixes.gd) for the 11 findings in `7900068`.
+
+## 2026-12-22 — Project documentation and verification
+- Added [STATE.md](STATE.md) and HISTORY.md using the CarDrift project format. Reconstructed the Milestone 1 entries from commits `6f376ac` through `7900068`.
+- Six snapshot assertions failed in the restricted environment. With writable Godot user data, all 10 suites passed all 264 assertions. Godot reported 17 leaked objects and 6 resources still in use on exit.
