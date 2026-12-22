@@ -1,0 +1,14 @@
+# Godot 4 ignores
+.godot/
+*.translation
+export_presets.cfg
+builds/
+
+# Local superpowers scratch
+.superpowers/
+
+# OS / Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
