@@ -1,117 +1,88 @@
 class_name WallBackdrop
 extends Control
-## Placeholder picture of the three walls. It only receives state and draws: the final art can
-## replace this one node as long as it offers the same three setters.
+## The three walls of the 1933 dishroom, rendered from one 3D room. It only receives state and
+## shows it: where the player looks, how bright the lamp is and how far the shutter is open.
 
-const KITCHEN_ART := "res://art/backgrounds/kitchen_bg.png"
-## Clean plaster-and-tile strips of the painted kitchen, reused to dress the side walls.
-## (first x, width) in the source picture.
-const WALL_STRIPS := [Vector2(256, 248), Vector2(1416, 224)]
-## Neighbouring strips fade into each other over this many pixels, so no seam shows.
-const STRIP_BLEND := 90.0
-const TILE_TOP := 358.0
-const TILE_REPEAT := 129.0
-const FLOOR_Y := 930.0
+const SHADER := preload("res://art/shaders/dishroom_view.gdshader")
+## How far near things slide past the wall while turning, in wall widths per unit of depth.
+const PARALLAX := 0.15
+## The corners between two walls fall into shadow, which hides the change of picture.
+const CORNER_WIDTH := 200.0
+const CORNER_SHADE := 0.86
 
-var look_ratio: float = 0.0
-var lamp_on: bool = true
-var shutter_open: float = 0.0
-
-var _art: Texture2D
-var _walls: Dictionary = {}
+var _panels: Array[ShaderMaterial] = []
 
 func setup(walls: Dictionary) -> void:
-	_walls = walls
-	if ResourceLoader.exists(KITCHEN_ART):
-		_art = load(KITCHEN_ART)
-	queue_redraw()
+	for wall in walls:
+		var id := str(wall).to_lower()
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER
+		mat.set_shader_parameter("room_tex", WallArt.picture(id + "_room"))
+		mat.set_shader_parameter("room_dark_tex", WallArt.picture(id + "_dark"))
+		mat.set_shader_parameter("depth_tex", WallArt.picture(id + "_depth"))
+		mat.set_shader_parameter("wall_depth", WallArt.wall_depth(wall))
+		mat.set_shader_parameter("view_size", Vector2.ONE)
+		mat.set_shader_parameter("curve", 0.0)
+		# Only the sink wall has a hatch; the others keep it outside the picture.
+		var hatch := Rect2(2, 2, 1, 1)
+		if wall == "CENTER":
+			hatch = WallArt.hatch()
+			hatch = Rect2(hatch.position / WallArt.WALL_SIZE, hatch.size / WallArt.WALL_SIZE)
+			mat.set_shader_parameter("shutter_tex", WallArt.picture("center_shutter"))
+			mat.set_shader_parameter("shutter_dark_tex", WallArt.picture("center_shutter_dark"))
+		mat.set_shader_parameter("hatch", Vector4(hatch.position.x, hatch.position.y, hatch.end.x, hatch.end.y))
+		_panels.append(mat)
+
+		var panel := ColorRect.new()
+		panel.name = str(wall)
+		panel.material = mat
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.position.x = float(walls[wall]["pan_x"])
+		panel.size = WallArt.WALL_SIZE
+		add_child(panel)
+
+	var shade := _new_corner_shade()
+	for i in range(walls.size() + 1):
+		var corner := TextureRect.new()
+		corner.name = "Corner%d" % i
+		corner.texture = shade
+		corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		corner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		corner.position.x = WallArt.WALL_SIZE.x * float(i) - CORNER_WIDTH
+		corner.size = Vector2(CORNER_WIDTH * 2.0, WallArt.WALL_SIZE.y)
+		add_child(corner)
+
+static func _new_corner_shade() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gradient.colors = PackedColorArray([Color(Ink.DARK, 0.0), Color(Ink.DARK, CORNER_SHADE), Color(Ink.DARK, 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 256
+	texture.height = 1
+	return texture
+
+## How far the view has turned away from each wall: 0 when it is straight ahead.
+static func turn_from(wall_index: int, look: float) -> float:
+	return look + 1.0 - float(wall_index)
+
+## Sideways slide of something at this depth, in pixels, while the player turns.
+static func slide(wall_index: int, look: float, depth: float, wall_depth: float) -> float:
+	return -turn_from(wall_index, look) * PARALLAX * (depth - wall_depth) * WallArt.WALL_SIZE.x
 
 ## -1 looks at the left wall, 0 at the sink, 1 at the right wall.
-func set_look(ratio: float) -> void:
-	look_ratio = ratio
+func set_look(look: float) -> void:
+	for i in range(_panels.size()):
+		_panels[i].set_shader_parameter("eye_shift", Vector2(turn_from(i, look) * PARALLAX, 0.0))
 
-func set_lamp(on: bool) -> void:
-	lamp_on = on
+## 1 is fully lit, 0 is lamp off.
+func set_lamp(level: float) -> void:
+	for mat in _panels:
+		mat.set_shader_parameter("lamp", level)
 
-## 0 closed, 1 fully open.
-func set_shutter(open_ratio: float) -> void:
-	shutter_open = open_ratio
-
-func _draw() -> void:
-	for wall in _walls:
-		var x := float(_walls[wall]["pan_x"])
-		if wall == "CENTER":
-			_draw_center(x)
-		else:
-			_draw_side(x, wall == "LEFT")
-
-func _draw_center(x: float) -> void:
-	var rect := Rect2(x, 0, 1920, 1080)
-	if _art != null:
-		draw_texture_rect(_art, rect, false)
-	else:
-		draw_rect(rect, Ink.PAPER)
-
-func _draw_side(x: float, is_left: bool) -> void:
-	draw_rect(Rect2(x, 0, 1920, 1080), Ink.PAPER.darkened(0.2))
-	if _art != null:
-		_draw_wall_strips(x)
-	# Light falls off away from the sink, so each side wall is darkest at its far end.
-	Ink.shade(self, Rect2(x, 0, 1920, FLOOR_Y), 0.55 if is_left else 0.12, 0.12 if is_left else 0.55)
-	Ink.shade_down(self, Rect2(x, 0, 1920, 260), 0.42, 0.0)
-	_draw_floor(x)
-	var seam := x + (1920.0 if is_left else 0.0)
-	draw_line(Vector2(seam, 0), Vector2(seam, FLOOR_Y), Ink.LINE, 7.0)
-
-func _draw_wall_strips(x: float) -> void:
-	var order := [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
-	var at := x
-	for i in range(order.size()):
-		if at >= x + 1920.0:
-			return
-		var strip: Vector2 = WALL_STRIPS[order[i]]
-		var width := minf(strip.y, x + 1920.0 - at)
-		var flipped := i % 4 >= 2
-		var upper := TILE_TOP + TILE_REPEAT
-		_draw_strip_part(at, width, 0.0, upper, strip, 0.0, flipped, i > 0)
-		var y := upper
-		while y < FLOOR_Y:
-			var height := minf(TILE_REPEAT, FLOOR_Y - y)
-			_draw_strip_part(at, width, y, height, strip, TILE_TOP, flipped, i > 0)
-			y += height
-		at += strip.y - STRIP_BLEND
-
-## One textured quad whose left edge fades in over the strip before it.
-func _draw_strip_part(at: float, width: float, y: float, height: float, strip: Vector2, source_y: float, flipped: bool, blend: bool) -> void:
-	var fade := minf(STRIP_BLEND, width) if blend else 0.0
-	var columns := [0.0, fade, width]
-	var clear := Color(1, 1, 1, 0) if blend else Color.WHITE
-	var picture := _art.get_size()
-	var top := PackedVector2Array()
-	var top_uv := PackedVector2Array()
-	for offset in columns:
-		var source_x: float = strip.x + (strip.y - offset if flipped else offset)
-		top.append(Vector2(at + offset, y))
-		top_uv.append(Vector2(source_x, source_y) / picture)
-	for k in range(2):
-		if columns[k + 1] - columns[k] < 1.0:
-			continue
-		var tint := clear if k == 0 else Color.WHITE
-		var down := Vector2(0, height)
-		var down_uv := Vector2(0, height / picture.y)
-		draw_polygon(
-			PackedVector2Array([top[k], top[k + 1], top[k + 1] + down, top[k] + down]),
-			PackedColorArray([tint, Color.WHITE, Color.WHITE, tint]),
-			PackedVector2Array([top_uv[k], top_uv[k + 1], top_uv[k + 1] + down_uv, top_uv[k] + down_uv]), _art)
-
-func _draw_floor(x: float) -> void:
-	draw_rect(Rect2(x, FLOOR_Y, 1920, 1080 - FLOOR_Y), Ink.WOOD_DARK)
-	for i in range(1, 4):
-		var y := FLOOR_Y + 12.0 + pow(float(i), 1.5) * 17.0
-		draw_line(Vector2(x, y), Vector2(x + 1920, y), Color(Ink.LINE, 0.7), 3.0)
-	for i in range(-8, 9):
-		var top := x + 960.0 + float(i) * 150.0
-		draw_line(Vector2(top, FLOOR_Y), Vector2(x + 960.0 + float(i) * 215.0, 1080), Color(Ink.LINE, 0.55), 3.0)
-	draw_rect(Rect2(x, FLOOR_Y - 22, 1920, 26), Ink.WOOD)
-	draw_rect(Rect2(x, FLOOR_Y - 22, 1920, 26), Ink.LINE, false, 4.0)
-	Ink.shade_down(self, Rect2(x, FLOOR_Y, 1920, 1080 - FLOOR_Y), 0.0, 0.5)
+## open: 0 closed, 1 fully open. rattle: how hard something shakes it, 0 to 1.
+func set_shutter(open: float, rattle: float, time: float) -> void:
+	for mat in _panels:
+		mat.set_shader_parameter("shutter", 1.0 - open)
+		mat.set_shader_parameter("rattle", Vector2(sin(time * 62.0) * 0.007, sin(time * 47.0) * 0.006) * rattle)

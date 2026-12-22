@@ -26,6 +26,8 @@ func run(t) -> void:
 	_test_keys_and_buttons(t)
 	_test_jumpscare_lockout(t)
 	_test_scrubbing(t)
+	_test_wall_pictures(t)
+	_test_room_light(t)
 	_test_anomaly_batches(t)
 	_test_captions_and_edges(t)
 	_test_summary_and_ledger(t)
@@ -151,6 +153,49 @@ func _test_scrubbing(t) -> void:
 	shift._pan(-1)
 	shift._process(0.01)
 	t.assert_eq(shift._active_dish.accepts_input, false, "No scrubbing while looking elsewhere")
+	shift.free()
+
+## The rendered pictures, their positions and the clickable areas come from different files.
+func _test_wall_pictures(t) -> void:
+	for wall in VIEWS:
+		for layer in ["room", "dark", "depth"]:
+			t.assert_true(WallArt.picture("%s_%s" % [wall.to_lower(), layer]) != null, "%s has its %s picture" % [wall, layer])
+	for picture_name in WallArt.get_layout()["pictures"]:
+		t.assert_true(WallArt.picture(picture_name) != null, "%s is rendered" % picture_name)
+		t.assert_true(Rect2(Vector2.ZERO, WallArt.WALL_SIZE).encloses(WallArt.rect(picture_name)), "%s lies on its wall" % picture_name)
+	var shift = _open_shift(t)
+	for prop in shift._room._props:
+		var area := Rect2(prop._corner, prop.size)
+		var own := "%s_%s" % [prop.wall.to_lower(), prop.prop_id]
+		if WallArt.get_layout()["pictures"].has(own):
+			t.assert_true(area.grow(4.0).has_point(WallArt.rect(own).get_center()), "%s can be clicked where it is drawn" % prop.name)
+	var spots := {"LEFT/light_switch": "lever", "CENTER/peephole": "peephole", "CENTER/water_gauge": "gauge_low", "RIGHT/gauge": "gauge", "RIGHT/valve": "valve"}
+	for id in spots:
+		var prop = shift._room.get_prop(id.get_slice("/", 0), id.get_slice("/", 1))
+		t.assert_true(Rect2(Vector2.ZERO, prop.size).has_point(prop.spot(spots[id])), "%s sits on its picture" % id)
+	t.assert_eq(WallArt.spot_points("RIGHT", "rack_cells").size(), int(shift.controller.tuning["rack"]["capacity"]), "The rack has a place for every plate")
+	# Props must be exactly in place once the view stands still.
+	for prop in shift._room._props:
+		prop.set_look(VIEWS.find(prop.wall), float(VIEWS.find(prop.wall)) - 1.0)
+		t.assert_eq(prop.position.x, prop._wall_x + prop._corner.x, "%s rests on its wall" % prop.name)
+	shift.free()
+
+func _test_room_light(t) -> void:
+	var shift = _open_shift(t)
+	var room = shift._room
+	shift._process(0.5)
+	t.assert_eq(room._props_layer.modulate, Color.WHITE, "Props are fully lit under the lamp")
+	shift.controller.door.toggle_light()
+	shift._process(0.5)
+	t.assert_true(room._props_layer.modulate.get_luminance() < 0.3, "Props go dark with the lamp")
+	t.assert_true(room.sink_slot.modulate.get_luminance() < 0.4, "The plate goes dark with the lamp")
+	var plate = shift._active_dish
+	t.assert_true(plate._grime.get_pixel(0, 0).r > 0.99, "A new plate is dirty all over")
+	plate._reset_cells()
+	plate._cells[0] = 0.0
+	plate._show_grime()
+	t.assert_true(plate._grime.get_pixel(0, 0).r < 0.01, "A scrubbed spot turns clean")
+	t.assert_true(plate._grime.get_pixel(1, 0).r > 0.99, "The next spot stays dirty")
 	shift.free()
 
 func _test_anomaly_batches(t) -> void:

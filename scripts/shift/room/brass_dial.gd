@@ -10,9 +10,11 @@ var _time: float = 0.0
 var _warn_at: float = 0.4
 var _critical_at: float = 0.7
 var _label: String = ""
+var _face: Texture2D
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face = WallArt.picture("right_room")
 	refresh_text()
 
 func refresh_text() -> void:
@@ -39,8 +41,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var tremble := 0.0 if SettingsService.is_motion_reduced() else sin(_time * 37.0) * 0.018 * _shown
 	var center := Vector2(size.x * 0.5, size.x * 0.5)
-	PropPainter.dial(self, center, size.x * 0.46, _shown + tremble, _warn_at, _critical_at)
+	PropPainter.dial_face(self, center, size.x * 0.46, _face)
+	PropPainter.needle(self, center, size.x * 0.40, _shown + tremble, _warn_at, _critical_at)
 	var rect := Rect2(0, size.x * 0.88, size.x, 32)
 	draw_rect(rect, Color(Ink.DARK, 0.9))
-	draw_rect(rect, Ink.BRASS, false, 2.5)
+	draw_rect(rect, Ink.BRASS_DARK, false, 2.0)
 	Ink.text(self, rect.get_center(), _label, 18, Ink.CREAM)

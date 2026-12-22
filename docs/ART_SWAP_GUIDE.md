@@ -18,8 +18,8 @@ art/sprites/<entity_id>/<state>_03.png
 
 | `entity_id` | Kullanılan Durumlar (`<state>`) | Açıklama |
 |---|---|---|
-| `dish_normal` | `idle` | Normal bulaşık tabağı |
-| `sponge` | `idle` | Sünger |
+| `dish_normal` | `idle` | Eski çizgi film tabağı (vardiyada artık `shift_walls/dish_*.png` kullanılır) |
+| `sponge` | `idle` | Eski çizgi film süngeri (vardiyada artık `shift_walls/sponge.png` kullanılır) |
 | `chomping_pot` | `idle`, `telegraph`, `bite` | Savaş anomalisi — Dişli Tencere |
 | `sealed_eye_plate` | `idle` | Bulmaca anomalisi — Mühürlü Göz Tabağı |
 | `whispering_kettle` | `idle` | Bilmece anomalisi — Fısıldayan Çaydanlık |
@@ -30,7 +30,7 @@ art/sprites/<entity_id>/<state>_03.png
 
 ## 3. Arka Planlar ve Sesler
 - **Arka Planlar (1920×1080 PNG):**
-  - `art/backgrounds/kitchen_bg.png`
+  - `art/backgrounds/kitchen_bg.png` (ana menü)
   - `art/backgrounds/home_ledger_bg.png`
 - **Sesler (WAV):**
   - `audio/sfx/*.wav` (`scrub`, `clean_ding`, `bell`, `shutter_slam`, `parry_clang`, `bite_crunch`, `genie_whoosh`, `ui_click`, `jumpscare`)
@@ -38,7 +38,13 @@ art/sprites/<entity_id>/<state>_03.png
   - Yeniden sentezlemek için: `python tools/generate_audio_assets.py`
 
 ## 4. 3 Duvarlı Mutfak
-- **Nesneler:** Duvarlardaki nesneler şimdilik kodla çizilir (`scripts/shift/room/prop_painter.gd`). `art/sprites/<id>/idle_01.png` eklenirse o nesne için çizim yerine bu görsel kullanılır. `id` değerleri, duvarları, konumları ve boyutları `data/shift/wall_layout.json` dosyasındadır.
-- **Dikkat:** Görsel konan nesne tek durumludur. İbre, kepenk açıklığı veya kapıdaki gölge gibi değişen durumları görselle göstermek için `RoomProp` genişletilmelidir.
-- **Arka plan:** `scripts/shift/room/wall_backdrop.gd` ayrı bir düğümdür. Geniş tek kare arka plan buraya konur; oyun kuralları ona bağlı değildir. Bakış yönü `set_look`, lamba `set_lamp`, kepenk `set_shutter` ile bildirilir.
+- **Görseller:** Üç duvar tek bir 3D Blender odasından render edilir ve `art/backgrounds/shift_walls/` klasöründedir. Elle değiştirmek yerine `tools/blender/build_shift_walls.py` düzenlenip yeniden render alınır:
+  ```sh
+  blender -b --factory-startup -P tools/blender/build_shift_walls.py
+  ```
+  Hızlı önizleme için `-- --scale 0.5 --samples 16 --out <klasör>`, tek duvar için `--walls left` eklenir.
+- **Katmanlar:** Her duvarın `<duvar>_room.png` (lamba açık), `<duvar>_dark.png` (lamba kapalı) ve `<duvar>_depth.png` (dönerken derinlik) resmi vardır. Kepenk ve hareket eden nesneler ayrı şeffaf resimlerdir: `<duvar>_<nesne>.png`.
+- **Konumlar:** `layout.json` render sırasında yazılır; resimlerin yerini ve vana göbeği gibi noktaları 1920×1080 duvar pikseliyle verir. Tıklama alanları, tuşlar ve etiketler `data/shift/wall_layout.json` dosyasındadır. Bir nesne Blender'da taşınırsa bu dosya da güncellenir; `test_shift_view` ikisinin uyuştuğunu denetler.
+- **Hareketler:** İbre, su seviyesi, buhar, süpürge savurma ve benzerleri `scripts/shift/room/prop_painter.gd` içinde bu resimlerin üstüne çizilir.
+- **Arka plan:** `scripts/shift/room/wall_backdrop.gd` ayrı bir düğümdür; oyun kuralları ona bağlı değildir. Bakış yönü `set_look`, lamba `set_lamp`, kepenk `set_shutter` ile bildirilir.
 - **Jumpscare yüzleri:** `art/sprites/<jumpscare anahtarı>/jumpscare_01.png` (örneğin `vent_monster`) eklenirse kodla çizilen yüzün yerini alır.

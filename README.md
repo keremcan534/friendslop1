@@ -63,4 +63,6 @@ godot --headless --path . --script res://tests/test_runner.gd -- --suite test_re
 - 3D Bulaşıkhane Sahnesi: `scenes/shift/dishroom_view.tscn` (Godot'da F6 ile tek başına açılır). Kaynağı `tools/blender/dishroom.blend`, katmanları yeniden üretmek için:
   ```sh
   blender -b --factory-startup -P tools/blender/build_dishroom.py
+  # Vardiya ekranının üç duvarı ve hareketli parçaları:
+  blender -b --factory-startup -P tools/blender/build_shift_walls.py
   ```

@@ -18,6 +18,7 @@ const WARN := Color(0.80, 0.27, 0.16)
 const GLOW := Color(1.0, 0.88, 0.58)
 const MURK := Color(0.30, 0.30, 0.22)
 const STEAM := Color(0.93, 0.92, 0.87)
+const SOFT_SPOT := preload("res://art/shaders/soft_spot.tres")
 
 static func box(ci: CanvasItem, rect: Rect2, fill: Color, width: float = 4.0, radius: float = 0.0) -> void:
 	if radius <= 0.0:
@@ -82,6 +83,10 @@ static func shade_down(ci: CanvasItem, rect: Rect2, top: float, bottom: float, c
 		PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]),
 		PackedColorArray([a, a, b, b]))
 
+## A round spot of light, shadow or steam that fades out towards its edge.
+static func soft(ci: CanvasItem, center: Vector2, radius: Vector2, color: Color) -> void:
+	ci.draw_texture_rect(SOFT_SPOT, Rect2(center - radius, radius * 2.0), false, color)
+
 ## Pie-cut cartoon eye.
 static func eye(ci: CanvasItem, center: Vector2, radius: float, look: Vector2 = Vector2.ZERO, white: Color = CREAM, squash: float = 1.0) -> void:
 	oval(ci, center, radius * 0.8, radius * squash, white, maxf(2.0, radius * 0.1))
@@ -97,7 +102,7 @@ static func steam(ci: CanvasItem, from: Vector2, drift: Vector2, amount: float, 
 	for i in range(6):
 		var life := fposmod(time * 0.55 + float(i) / 6.0, 1.0)
 		var wobble := sin(time * 2.0 + float(i) * 2.1) * 12.0
-		ci.draw_circle(from + drift * life + Vector2(wobble * life, 0), size * (0.45 + life * 1.3), Color(STEAM, amount * 0.5 * (1.0 - life)))
+		soft(ci, from + drift * life + Vector2(wobble * life, 0), Vector2.ONE * size * (0.8 + life * 2.2), Color(STEAM, amount * 0.75 * (1.0 - life)))
 
 static func sparks(ci: CanvasItem, center: Vector2, time: float, reach: float = 60.0) -> void:
 	var burst := fposmod(time * 3.1, 1.0)

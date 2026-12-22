@@ -12,7 +12,7 @@ const STROKE_STRENGTH := 0.38
 ## Fast drags skip far between events; fill the gap in short hops so no grime is jumped over.
 const HOP_LENGTH := 22.0
 
-@onready var _visual: VisualActor = $VisualActor
+@onready var _plate: Sprite2D = $Plate
 
 var accepts_input: bool = true
 ## Sponge travel that counts as one full stroke.
@@ -27,23 +27,31 @@ var _last_pos: Vector2 = Vector2.ZERO
 var _last_move_usec: int = 0
 var _sfx_cooldown: float = 0.0
 var _sponge_visible: bool = false
+var _sponge: Texture2D
+## One pixel per cell; the plate shader blends dirty into clean with it.
+var _grime: Image
+var _grime_texture: ImageTexture
 
 func _ready() -> void:
+	_sponge = WallArt.picture("sponge")
+	_grime = Image.create_empty(GRID_SIZE, GRID_SIZE, false, Image.FORMAT_R8)
+	_grime_texture = ImageTexture.create_from_image(_grime)
+	var mat := _plate.material as ShaderMaterial
+	mat.set_shader_parameter("grime", _grime_texture)
+	mat.set_shader_parameter("grime_span", CELL_SPAN * float(GRID_SIZE) / WallArt.rect("dish_clean").size.x)
+	_plate.scale = WallArt.rect("dish_clean").size / _plate.texture.get_size()
 	_reset_cells()
-	if _visual != null:
-		_visual.set_entity("dish_normal")
-		_visual.play_state("idle")
 
 func _process(delta: float) -> void:
 	if _sfx_cooldown > 0.0:
 		_sfx_cooldown = maxf(0.0, _sfx_cooldown - delta)
+	_plate.position = _plate.position.lerp(Vector2.ZERO, minf(1.0, delta * 14.0))
 
 func setup(base_wage: int, scrub_speed_mult: float = 1.0) -> void:
 	_base_wage = base_wage
 	set_scrub_multiplier(scrub_speed_mult)
 	_is_cleaned = false
 	_reset_cells()
-	queue_redraw()
 
 func set_scrub_multiplier(mult: float) -> void:
 	_scrub_speed_mult = maxf(0.1, mult)
@@ -52,6 +60,14 @@ func _reset_cells() -> void:
 	_cells.clear()
 	for _i in range(GRID_SIZE * GRID_SIZE):
 		_cells.append(1.0)
+	_show_grime()
+
+func _show_grime() -> void:
+	if _grime == null:
+		return
+	for i in range(_cells.size()):
+		_grime.set_pixel(i % GRID_SIZE, i / GRID_SIZE, Color(_cells[i], 0, 0))
+	_grime_texture.update(_grime)
 
 func _cell_center(gx: int, gy: int) -> Vector2:
 	var half := (GRID_SIZE - 1) * 0.5
@@ -80,9 +96,9 @@ func scrub_at_local_pos(local_pos: Vector2, radius: float = 48.0, amount: float 
 				_cells[idx] = maxf(0.0, _cells[idx] - STROKE_STRENGTH * _scrub_speed_mult * amount)
 				changed = true
 	if changed:
-		queue_redraw()
-		if _visual != null:
-			_visual.trigger_squash_stretch(0.45)
+		_show_grime()
+		# The plate gives a little under the sponge.
+		_plate.position = local_pos.limit_length(6.0)
 		if _sfx_cooldown <= 0.0:
 			AudioManager.play_sfx("scrub", 0.12)
 			_sfx_cooldown = 0.12
@@ -141,26 +157,12 @@ func _drop_sponge() -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	# Render 1930s sepia grime blobs over uncleaned grid cells
-	for gy in range(GRID_SIZE):
-		for gx in range(GRID_SIZE):
-			var grime: float = _cells[gy * GRID_SIZE + gx]
-			if grime > 0.05:
-				var c := _cell_center(gx, gy)
-				var r := 22.0 * grime
-				draw_circle(c, r, Color(0.18, 0.14, 0.09, 0.78 * grime))
-				draw_circle(c + Vector2(6, -5), r * 0.55, Color(0.28, 0.22, 0.14, 0.65 * grime))
-			else:
-				var c := _cell_center(gx, gy)
-				draw_circle(c, 8.0, Color(0.98, 0.96, 0.88, 0.35))
-	if _sponge_visible:
-		_draw_sponge()
-
-func _draw_sponge() -> void:
-	var tilt := Transform2D(0.18, _last_pos)
-	var body := tilt * Ink.rounded(Rect2(-46, -30, 92, 60), 16.0)
-	Ink.shape(self, body, Color(0.84, 0.70, 0.38), 5.0)
-	for hole in [Vector2(-22, -8), Vector2(6, 10), Vector2(24, -12), Vector2(-8, 14)]:
-		draw_circle(tilt * hole, 5.0, Color(0.58, 0.45, 0.20))
-	for i in range(4):
-		draw_circle(tilt * Vector2(-40 + 26 * i, 30 + (i % 2) * 6), 11.0, Color(Ink.CREAM, 0.85))
+	if not _sponge_visible:
+		return
+	var extent := WallArt.rect("sponge").size
+	draw_set_transform(_last_pos, 0.10)
+	draw_texture_rect(_sponge, Rect2(-extent * 0.5, extent), false)
+	draw_set_transform(Vector2.ZERO)
+	for i in range(9):
+		var at := _last_pos + Vector2(-46.0 + 11.5 * float(i), 27.0 + 7.0 * sin(float(i) * 2.1))
+		draw_circle(at, 5.0 + 3.0 * absf(sin(float(i) * 1.7)), Color(0.86, 0.83, 0.74, 0.42), true, -1.0, true)

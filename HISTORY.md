@@ -39,3 +39,9 @@
 - Replaced `scenes/shift/service_window.tscn` and its script with `scripts/shift/room/`. Sponge strokes now depend on drag distance instead of the number of mouse events.
 - Fixed the shutdown leak: sounds still playing at quit were counted as leaked. The game and the test runner now stop them first.
 - Added `test_shift_controllers`, `test_shutter_threats`, `test_kitchen_shift` and `test_shift_view`. All 14 suites passed 1439 assertions with zero failures and no leak report.
+
+## 2026-12-22 — Rendered dishroom in the three-wall shift
+- Joined the Blender dishroom and the three-wall shift. [build_shift_walls.py](tools/blender/build_shift_walls.py) adds the gameplay props to the same 3D room and renders each wall lit, unlit and as depth, plus every moving part, the plate, the sponge and the kitchen behind the peephole, into `art/backgrounds/shift_walls/`.
+- `WallBackdrop` now shows the rendered walls with lamp blending, a sliding shutter and parallax while turning. `RoomProp` and `PropPainter` draw the rendered moving parts and only the changing effects in code. Added `WallArt` as the reader of the rendered positions, and a plate shader that wipes dirt away where the sponge has been.
+- Moved the clickable areas in `data/shift/wall_layout.json` onto the rendered props. Rules, keys, actions and strings did not change. The payout text moved to the rack, which now stands on the left side of its wall.
+- Extended `test_shift_view` with checks for the pictures, their positions and the lamp. All 15 suites passed 1598 assertions with zero failures.

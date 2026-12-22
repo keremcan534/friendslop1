@@ -61,20 +61,23 @@
 ### Content and presentation
 - Turkish is the default. Switch to English in the main menu. UI, story and anomaly text live under `data/locales/{tr,en}/`. Shared definitions live in `data/anomalies/`, `data/family/`, `data/modifiers/` and `data/seasons/`.
 - `VisualActor` loads numbered frames from `art/sprites/<entity_id>/<state>_01.png`. See the [art swap guide](docs/ART_SWAP_GUIDE.md) for replacement rules. Kitchen ambience follows the threat stage.
-- [DishroomView](scripts/shift/dishroom_view.gd) (`scenes/shift/dishroom_view.tscn`) shows the realistic 1933 dishroom as a room the player can look around in. The layers in `art/backgrounds/dishroom/` are rendered from [the Blender script](tools/blender/build_dishroom.py). It pans by mouse edge, A/D, arrows or touch drag, moves the shutter, switches the lamp and emits `prop_pressed`. It is not wired into the shift screen yet; run the scene on its own (F6) to try it.
+- [DishroomView](scripts/shift/dishroom_view.gd) (`scenes/shift/dishroom_view.tscn`) shows the realistic 1933 dishroom as a room the player can look around in. The layers in `art/backgrounds/dishroom/` are rendered from [the Blender script](tools/blender/build_dishroom.py). It pans by mouse edge, A/D, arrows or touch drag, moves the shutter, switches the lamp and emits `prop_pressed`. It is a standalone study of the room (run the scene with F6); the shift screen uses its own three-wall render of the same room.
+- The shift screen shows that room as three pre-rendered walls. [build_shift_walls.py](tools/blender/build_shift_walls.py) adds the gameplay props to the Blender room and renders lit, unlit and depth pictures plus every moving part into `art/backgrounds/shift_walls/`, with their positions in `layout.json`. `WallBackdrop` shows the walls, `RoomProp` and `PropPainter` put the moving parts, needles, water and monsters on top, and `WallArt` is the only reader of `layout.json`. Clickable areas stay in `data/shift/wall_layout.json`.
+- Monsters, anomalies and jumpscare faces are still ink drawings and sprites. The main menu still uses `kitchen_bg.png`.
 
 ## Persistence
 - [SaveManager](scripts/autoload/save_manager.gd) stores morning snapshots under `user://saves`. Continue loads the latest morning. Rewinding discards later snapshots and restarts the selected shift.
 - **New Game and the main menu's Endless start clear the main slot** (`slot_1`). Season Preview clears only `preview`.
 
 ## Verification
+- 2026-12-22 (rendered shift walls) — Godot 4.8 stable passed 15 headless suites with 1598 assertions and zero failures. All three walls were checked in screenshots with the lamp on and off, the shutter half open, a leak, the door and vent monsters, high boiler pressure and while turning. The main states were also captured with the `gl_compatibility` renderer. A simulated mouse click on each of the 14 usable props, at the spot where it is drawn, triggered its own action. Not tested: a phone or tablet, frame rate on weak hardware, a packaged build and a shift played by a person.
 - 2026-12-22 (three-wall shift) — Godot 4.8 stable passed 14 headless suites with 1439 assertions and zero failures, and reported no leaked objects or resources at exit. The game was also run with rendering and real mouse and key events from the main menu through a shift, a jumpscare, the ledger and the shop at 1280 × 720. Not tested: touch hardware, audible sound balance, a packaged build and a full campaign played by a person.
 - 2026-12-22 — Godot 4.8 stable passed 10 headless suites with 264 assertions and zero failures with writable user data. Coverage includes boot, localization, economy, saves, encounters, shifts, home, shop, audiovisual components and end-to-end flow.
 - That earlier run reported 17 leaked ObjectDB instances and 6 resources still in use at shutdown. The cause was sounds still playing at quit; it is fixed. That run did not verify interactive gameplay or a packaged build.
 - From the project root, run `godot --headless --path . --script res://tests/test_runner.gd` with Godot 4.8 on PATH. Append `-- --suite test_review_fixes` to run only the review regressions.
 
 ## Next Up / Active Focus (Milestone 2 Candidates)
-- Replace the code-drawn walls and props with the final wide kitchen picture through `WallBackdrop` and `data/shift/wall_layout.json`.
+- Bring the monsters and anomalies closer to the look of the rendered room.
 - Tune the three-wall shift with real players. The current numbers come from a simulated player.
 - Run an interactive playtest pass across normal shifts, all 5 anomalies, timeline rewind, Day 60 ending, and Year 2+ endless play.
 - Replace placeholder visuals with final Rubber Hose sprites following [docs/ART_SWAP_GUIDE.md](docs/ART_SWAP_GUIDE.md).

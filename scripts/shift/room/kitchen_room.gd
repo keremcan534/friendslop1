@@ -7,7 +7,9 @@ signal action_pressed(action: String)
 signal action_released(action: String)
 signal stray_pressed()
 
-const DARKNESS_ALPHA := 0.80
+## What the lamp-off picture leaves of the props and the plate in the sink.
+const DARK_TINT := Color(0.13, 0.155, 0.18)
+const DARK_SINK_TINT := Color(0.20, 0.22, 0.25)
 const HIT_SECONDS := 0.4
 
 var sink_slot: Control
@@ -16,7 +18,9 @@ var anomaly_slot: Control
 var _backdrop: WallBackdrop
 var _props: Array[RoomProp] = []
 var _walls: Dictionary = {}
-var _darkness: ColorRect
+var _props_layer: Control
+## 1 is fully lit, 0 is lamp off.
+var _light: float = 1.0
 var _haze: ColorRect
 var _glow: Control
 var _pan_tween: Tween
@@ -40,20 +44,19 @@ func _ready() -> void:
 	add_child(_backdrop)
 	_backdrop.setup(_walls)
 
-	var props := _new_layer("Props")
+	_props_layer = _new_layer("Props")
 	for def in layout["props"]:
 		var prop := RoomProp.new()
 		prop.setup(def, float(_walls[def["wall"]]["pan_x"]))
 		prop.pressed.connect(_on_prop_pressed)
 		prop.released.connect(_on_prop_released)
-		props.add_child(prop)
+		_props_layer.add_child(prop)
 		_props.append(prop)
 
 	var sink: Dictionary = layout["sink_slot"]
 	var sink_x := float(_walls[sink["wall"]]["pan_x"])
 	sink_slot = _new_layer("SinkSlot")
 	sink_slot.position = Vector2(sink_x + float(sink["dish_center"][0]), float(sink["dish_center"][1]))
-	_darkness = _new_veil("Darkness", Color(0.02, 0.015, 0.03, 0.0))
 	anomaly_slot = _new_layer("AnomalySlot")
 	anomaly_slot.position = Vector2(sink_x + float(sink["anomaly_rect"][0]), float(sink["anomaly_rect"][1]))
 	_haze = _new_veil("SteamHaze", Color(Ink.STEAM, 0.0))
@@ -113,14 +116,18 @@ func refresh(delta: float) -> void:
 	if _controller.pressure.venting:
 		_valve_turn += delta * 5.0
 	var lit := _controller.is_light_on()
-	_backdrop.set_look(clampf((-position.x - float(_walls["CENTER"]["pan_x"])) / maxf(1.0, float(_walls["CENTER"]["pan_x"])), -1.0, 1.0))
-	_backdrop.set_lamp(lit)
-	_backdrop.set_shutter(_controller.shutter.get_open_ratio())
-	_darkness.color.a = move_toward(_darkness.color.a, 0.0 if lit else DARKNESS_ALPHA, delta * 6.0)
-	_haze.color.a = _controller.shutter.fog * 0.20
-	modulate = Color.WHITE * _lamp_flicker()
-	modulate.a = 1.0
+	_light = move_toward(_light, 1.0 if lit else 0.0, delta * 7.5)
+	var level := _light * _lamp_flicker()
+	var look := clampf((-position.x - float(_walls["CENTER"]["pan_x"])) / maxf(1.0, float(_walls["CENTER"]["pan_x"])), -1.0, 1.0)
+	_backdrop.set_look(look)
+	_backdrop.set_lamp(level)
+	_backdrop.set_shutter(_controller.shutter.get_open_ratio(), maxf(_pulse("sill"), _controller.shutter.get_lunge_ratio()), _time)
+	_haze.color.a = _controller.shutter.fog * 0.16
+	_props_layer.modulate = DARK_TINT.lerp(Color.WHITE, level)
+	sink_slot.modulate = DARK_SINK_TINT.lerp(Color.WHITE, level)
+	var wall_order := _walls.keys()
 	for prop in _props:
+		prop.set_look(wall_order.find(prop.wall), look)
 		if _is_on_screen(prop):
 			_update_prop(prop)
 	_glow.queue_redraw()
@@ -153,8 +160,6 @@ func _update_prop(prop: RoomProp) -> void:
 			prop.update_state({"presence": c.door.get_danger_ratio() if c.door.is_active() else 0.0}, c.door.is_active(), _time)
 		"wall_pipe":
 			prop.update_state({"leaking": c.water.leaking}, c.water.leaking, _time)
-		"lamp":
-			prop.update_state({"lit": lit, "glow": _lamp_flicker(), "painted_in_backdrop": prop.wall == "CENTER"}, c.door.is_active(), _time)
 		"light_switch":
 			prop.update_state({"on": c.door.switch_on, "lit": lit, "shorted": c.door.is_shorted()}, c.door.is_shorted(), _time)
 		"heater":
@@ -162,11 +167,9 @@ func _update_prop(prop: RoomProp) -> void:
 		"puddle":
 			prop.update_state({"amount": c.water.puddle, "shorted": c.door.is_shorted() or c.water.leaking}, c.water.puddle > 0.0, _time)
 		"shutter":
-			var rattling := _pulse("sill") > 0.0 or shutter.get_lunge_ratio() > 0.0
-			prop.update_state({"open": open, "shake": maxf(_pulse("sill"), shutter.get_lunge_ratio()), "shadow": 1.0 if occupied and not shutter.is_departing() else 0.0},
-				occupied or rattling or shutter.shutter_state != ShutterController.ShutterState.CLOSED, _time)
+			prop.update_state({"open": open, "shadow": 1.0 if occupied and not shutter.is_departing() else 0.0}, occupied, _time)
 		"shutter_handle":
-			prop.update_state({"open": open, "pressed": _pulse("handle") > 0.0}, false, _time)
+			prop.update_state({"open": open}, false, _time)
 		"peephole":
 			prop.update_state({"open": open, "fog": snappedf(shutter.fog, 0.02)}, false, _time)
 		"wipe_cloth":
@@ -212,19 +215,19 @@ func _venting() -> float:
 
 ## What still shows in the dark: the eyes in the doorway, the switch, and any sparks.
 func _draw_glow() -> void:
-	if _controller == null or _darkness.color.a < 0.1:
+	if _controller == null or _light > 0.88:
 		return
-	var strength := _darkness.color.a / DARKNESS_ALPHA
+	var strength := 1.0 - _light
 	var switch_prop := get_prop("LEFT", "light_switch")
 	if switch_prop != null:
-		var center := switch_prop.position + switch_prop.size * Vector2(0.5, 0.41)
-		_glow.draw_arc(center, 74.0, 0.0, TAU, 32, Color(Ink.GLOW, 0.35 * strength), 5.0, true)
+		var center := WallArt.spot("LEFT", "lever")
+		_glow.draw_arc(center, 96.0, 0.0, TAU, 40, Color(Ink.GLOW, 0.35 * strength), 4.0, true)
 		if _controller.door.is_shorted():
 			Ink.sparks(_glow, center, _time, 95.0)
 	var doorway := get_prop("LEFT", "doorway")
 	if doorway != null and _controller.door.is_active():
 		var presence := _controller.door.get_danger_ratio()
-		var half := MonsterPainter.door_half_size(doorway.size - Vector2(92, 46), presence, _time)
+		var half := MonsterPainter.door_half_size(doorway.size, presence, _time)
 		var center := doorway.position + Vector2(doorway.size.x * 0.5, doorway.size.y - half.y * 0.78)
 		MonsterPainter.door_eyes(_glow, center, half.x, presence * strength, _time)
 

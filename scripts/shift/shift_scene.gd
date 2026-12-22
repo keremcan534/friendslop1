@@ -319,7 +319,7 @@ func _on_batch_pulled(items: Array) -> void:
 
 func _on_plates_banked(_count: int, payout: int) -> void:
 	AudioManager.play_cue("register_ching", "RIGHT")
-	_float_text("+%s%d" % [LocalizationService.tr_key("currency.symbol"), payout], Vector2(1570, 420))
+	_float_text("+%s%d" % [LocalizationService.tr_key("currency.symbol"), payout], Vector2(330, 420))
 
 func _on_threat_stage_changed(stage: int) -> void:
 	AudioManager.set_ambience_stage(stage)

@@ -60,7 +60,7 @@ Her ses ipucunun bir görsel karşılığı vardır: toz ve titreyen ızgara, ya
 - `KitchenShiftController` (`scripts/systems/shift/`) bütün kuralları yürütür ve `advance(delta)` ile ilerler. Sahne ağacına ihtiyaç duymaz, bu yüzden testler deterministiktir.
 - `ShiftTuning.build()` ayarları JSON, mevsim, hava, yıl ve yükseltmelerden tek sözlükte toplar. Betiklerde denge sayısı yoktur.
 - `shift_scene.gd` yalnızca görünümdür: girdiyi kontrolcüye, durumu resme ve sese çevirir.
-- Duvar yerleşimi `data/shift/wall_layout.json` dosyasındadır. Arka plan (`WallBackdrop`) ayrı bir düğümdür; `set_look`, `set_lamp` ve `set_shutter` dışında bir şeye bağlı değildir. Son görsel bu düğümün yerine konabilir.
+- Duvar yerleşimi `data/shift/wall_layout.json` dosyasındadır. Arka plan (`WallBackdrop`) ayrı bir düğümdür; `set_look`, `set_lamp` ve `set_shutter` dışında bir şeye bağlı değildir. Duvar resimleri `tools/blender/build_shift_walls.py` ile 3D odadan render edilir (`art/backgrounds/shift_walls/`).
 
 ## 7. Denge ölçümü
 

@@ -5,7 +5,6 @@ extends Control
 
 const RADIUS_WIDE := 430.0
 const RADIUS_NARROW := 235.0
-const WINDOW_ART := Rect2(606, 176, 706, 330)
 
 var _controller: KitchenShiftController
 var _time: float = 0.0
@@ -14,8 +13,7 @@ var _art: Texture2D
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	if ResourceLoader.exists(WallBackdrop.KITCHEN_ART):
-		_art = load(WallBackdrop.KITCHEN_ART)
+	_art = WallArt.picture("peephole")
 
 func bind(controller: KitchenShiftController) -> void:
 	_controller = controller
@@ -35,12 +33,10 @@ func _draw() -> void:
 	var radius := lerpf(RADIUS_WIDE, RADIUS_NARROW, stare)
 	var lit := _controller.is_light_on()
 
-	draw_circle(center, radius, Color(0.10, 0.085, 0.075))
-	if _art != null:
-		var window := Rect2(center - Vector2(RADIUS_WIDE * 1.75, RADIUS_WIDE), Vector2(RADIUS_WIDE * 3.5, RADIUS_WIDE * 2.0))
-		draw_texture_rect_region(_art, window, WINDOW_ART, Color(1.9, 1.8, 1.6) if lit else Color(0.16, 0.15, 0.16))
+	var half := Vector2(RADIUS_WIDE * 16.0 / 9.0, RADIUS_WIDE)
+	draw_texture_rect(_art, Rect2(center - half, half * 2.0), false, Color.WHITE if lit else Color(0.10, 0.11, 0.13))
 	# A pale back wall keeps black silhouettes readable.
-	draw_circle(center + Vector2(0, -40), radius * 0.86, Color(Ink.GLOW, 0.17 if lit else 0.0))
+	draw_circle(center + Vector2(0, -40), radius * 0.86, Color(Ink.GLOW, 0.12 if lit else 0.0))
 
 	var occupant := shutter.get_occupant()
 	# In the dark there is nothing to see, only the sounds tell.
@@ -53,7 +49,7 @@ func _draw() -> void:
 			approach *= 0.72
 		MonsterPainter.silhouette(self, occupant, at, 1.42 * approach, fade, _time)
 	# Sill under the hole.
-	draw_rect(Rect2(center.x - RADIUS_WIDE, center.y + RADIUS_WIDE * 0.70, RADIUS_WIDE * 2.0, RADIUS_WIDE * 0.4), Color(0.12, 0.09, 0.07))
+	draw_rect(Rect2(center.x - RADIUS_WIDE, center.y + RADIUS_WIDE * 0.70, RADIUS_WIDE * 2.0, RADIUS_WIDE * 0.4), Color(0.045, 0.038, 0.032))
 	draw_circle(center, radius, Color(Ink.STEAM, 0.94 * shutter.fog))
 	draw_circle(center, radius, Color(Ink.WARN, 0.30 * maxf(0.0, stare - 0.45)))
 

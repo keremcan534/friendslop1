@@ -18,6 +18,7 @@ uniform vec2 view_size = vec2(0.72, 0.94);
 uniform float curve : hint_range(0.0, 0.4) = 0.12;
 uniform vec2 eye_shift = vec2(0.0);
 uniform float wall_depth = 0.224;
+uniform vec2 rattle = vec2(0.0); // moves the shutter inside the hatch, in hatch sizes
 
 vec2 to_picture(vec2 screen) {
 	vec2 c = screen - 0.5;
@@ -37,10 +38,10 @@ void fragment() {
 
 	vec2 h = (q - hatch.xy) / (hatch.zw - hatch.xy);
 	if (h.x >= 0.0 && h.x <= 1.0 && h.y >= 0.0 && h.y <= 1.0) {
-		float v = h.y + 1.0 - shutter;
+		float v = h.y + 1.0 - shutter + rattle.y;
 		if (v <= 1.0) {
-			lit = texture(shutter_tex, vec2(h.x, v)).rgb;
-			dark = texture(shutter_dark_tex, vec2(h.x, v)).rgb;
+			lit = texture(shutter_tex, vec2(h.x + rattle.x, v)).rgb;
+			dark = texture(shutter_dark_tex, vec2(h.x + rattle.x, v)).rgb;
 		} else {
 			// Shadow under the moving edge
 			float s = smoothstep(0.0, 0.08, v - 1.0);
