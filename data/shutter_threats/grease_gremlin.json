@@ -1,0 +1,13 @@
+{
+  "id": "grease_gremlin",
+  "required_tool": "dirty_rag",
+  "counter_duration": 0.0,
+  "noise_level": 4.0,
+  "requires_stillness": false,
+  "departure_delay": 0.9,
+  "wrong_tool_result": "jumpscare",
+  "tell_audio": "tell_grease_gremlin",
+  "tell_visual": "grease_gremlin",
+  "jumpscare_attribution": "shutter_grease_gremlin",
+  "weight": 1.0
+}

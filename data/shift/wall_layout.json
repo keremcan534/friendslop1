@@ -1,0 +1,33 @@
+{
+  "room_size": [5760, 1080],
+  "walls": {"LEFT": {"pan_x": 0}, "CENTER": {"pan_x": 1920}, "RIGHT": {"pan_x": 3840}},
+  "sink_slot": {"wall": "CENTER", "dish_center": [960, 775], "anomaly_rect": [480, 456, 960, 610]},
+  "props": [
+    {"id": "puddle", "wall": "LEFT", "rect": [60, 930, 1500, 140]},
+    {"id": "doorway", "wall": "LEFT", "rect": [640, 150, 540, 800]},
+    {"id": "wall_pipe", "wall": "LEFT", "rect": [250, 0, 130, 960]},
+    {"id": "lamp", "wall": "LEFT", "rect": [850, 0, 140, 190]},
+    {"id": "light_switch", "wall": "LEFT", "rect": [1300, 410, 150, 220], "action": "light_switch", "key": 1},
+    {"id": "heater", "wall": "LEFT", "rect": [1470, 650, 330, 300]},
+    {"id": "shutter", "wall": "CENTER", "rect": [606, 176, 706, 330]},
+    {"id": "shutter_handle", "wall": "CENTER", "rect": [830, 404, 260, 96], "action": "pull_shutter", "key": "S"},
+    {"id": "peephole", "wall": "CENTER", "rect": [880, 236, 160, 160], "action": "peephole", "hold": true, "key": "W"},
+    {"id": "wipe_cloth", "wall": "CENTER", "rect": [1080, 262, 120, 120], "action": "wipe_glass", "key": 6},
+    {"id": "lamp", "wall": "CENTER", "rect": [890, 0, 140, 190]},
+    {"id": "tool_board", "wall": "CENTER", "rect": [176, 96, 344, 240]},
+    {"id": "harmonica", "wall": "CENTER", "rect": [190, 118, 155, 150], "action": "harmonica", "hold": true, "key": 2},
+    {"id": "dirty_rag", "wall": "CENTER", "rect": [352, 118, 155, 150], "action": "dirty_rag", "key": 3},
+    {"id": "slam_lever", "wall": "CENTER", "rect": [1420, 160, 120, 300], "action": "shutter_slam", "key": 4},
+    {"id": "hush_sign", "wall": "CENTER", "rect": [1560, 160, 170, 240], "action": "stay_still", "key": 5},
+    {"id": "service_bell", "wall": "CENTER", "rect": [1580, 712, 170, 150], "action": "service_bell", "key": 1},
+    {"id": "dirty_stack", "wall": "CENTER", "rect": [330, 440, 190, 250]},
+    {"id": "water_gauge", "wall": "CENTER", "rect": [1392, 560, 54, 170]},
+    {"id": "drain_plug", "wall": "CENTER", "rect": [1446, 880, 150, 160], "action": "drain", "key": 7},
+    {"id": "boiler_pipe", "wall": "RIGHT", "rect": [900, 0, 330, 1080]},
+    {"id": "vent", "wall": "RIGHT", "rect": [190, 130, 520, 330], "action": "broom", "key": ""},
+    {"id": "broom", "wall": "RIGHT", "rect": [720, 330, 130, 620], "action": "broom", "key": 1},
+    {"id": "gauge", "wall": "RIGHT", "rect": [955, 170, 220, 220]},
+    {"id": "valve", "wall": "RIGHT", "rect": [945, 500, 240, 240], "action": "valve", "hold": true, "key": 2},
+    {"id": "rack", "wall": "RIGHT", "rect": [1290, 420, 560, 520], "action": "bank_rack", "key": 3}
+  ]
+}

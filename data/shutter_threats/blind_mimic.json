@@ -1,0 +1,14 @@
+{
+  "id": "blind_mimic",
+  "required_tool": "stay_still",
+  "counter_duration": 3.0,
+  "noise_level": 0.0,
+  "requires_stillness": true,
+  "noise_threshold": 40.0,
+  "departure_delay": 1.0,
+  "wrong_tool_result": "jumpscare",
+  "tell_audio": "tell_blind_mimic",
+  "tell_visual": "blind_mimic",
+  "jumpscare_attribution": "shutter_blind_mimic",
+  "weight": 0.8
+}

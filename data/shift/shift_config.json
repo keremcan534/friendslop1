@@ -1,0 +1,168 @@
+{
+  "shift": {
+    "duration_seconds": 150.0,
+    "views": ["LEFT", "CENTER", "RIGHT"],
+    "default_view": "CENTER",
+    "pan_tween_seconds": 0.26,
+    "cue_spacing_seconds": 5.0,
+    "max_dirty_dishes": 12
+  },
+  "scrub": {
+    "dark_multiplier": 0.25,
+    "stroke_length_px": 45.0,
+    "gentle_speed": 600.0,
+    "aggressive_speed": 2200.0,
+    "gentle_noise_factor": 0.25,
+    "aggressive_noise_factor": 1.6
+  },
+  "noise": {
+    "decay_per_second": 6.0,
+    "max_aggression_bonus": 0.9,
+    "loud_threshold": 70.0,
+    "sources": {
+      "scrub_100px": 0.55,
+      "broom_hit": 18.0,
+      "harmonica": 15.0,
+      "service_bell": 14.0,
+      "shutter_slam": 46.0,
+      "shutter_pull": 10.0,
+      "dirty_rag": 4.0,
+      "drain_pull": 3.0
+    }
+  },
+  "vent": {
+    "attribution": "vent_monster",
+    "first_delay_min": 14.0,
+    "first_delay_max": 20.0,
+    "interval_min": 22.0,
+    "interval_max": 32.0,
+    "grace_seconds": 9.0,
+    "grace_noise_share": 0.5,
+    "hits_min": 1,
+    "hits_max": 3,
+    "swing_cooldown": 0.35,
+    "cue_repeat_seconds": 2.6,
+    "slam_push_seconds": 7.0,
+    "min_delay_after_push": 2.0,
+    "min_grace_after_push": 3.0
+  },
+  "door": {
+    "attribution": "door_monster",
+    "first_delay_min": 24.0,
+    "first_delay_max": 32.0,
+    "interval_min": 28.0,
+    "interval_max": 42.0,
+    "grace_seconds": 8.0,
+    "grace_noise_share": 0.5,
+    "hold_seconds": 6.0,
+    "departure_seconds": 1.6,
+    "short_recovery_grace_seconds": 5.0,
+    "cue_repeat_seconds": 2.8,
+    "slam_push_seconds": 7.0,
+    "min_delay_after_push": 2.0,
+    "min_grace_after_push": 3.0
+  },
+  "pressure": {
+    "attribution": "heat_valve",
+    "start_pressure": 12.0,
+    "climb_per_second": 1.35,
+    "release_per_second": 30.0,
+    "warning_threshold": 65.0,
+    "critical_threshold": 85.0,
+    "fog_per_point": 0.011,
+    "cue_repeat_seconds": 4.0
+  },
+  "shutter": {
+    "stare_attribution": "peephole_stare",
+    "first_arrival_min": 15.0,
+    "first_arrival_max": 21.0,
+    "arrival_min": 7.0,
+    "arrival_max": 13.0,
+    "pull_seconds": 1.1,
+    "open_seconds": 0.8,
+    "slam_seconds": 0.5,
+    "tool_cooldown": 0.45,
+    "stare_limit_seconds": 3.0,
+    "stare_decay_per_second": 0.55,
+    "stare_warning_ratio": 0.6,
+    "reveal_seconds": 0.3,
+    "reveal_max_fog": 0.55,
+    "fog_decay_per_second": 0.055,
+    "fog_wipe_amount": 0.5,
+    "fog_wipe_seconds": 0.45,
+    "wrong_tool_commit_seconds": 0.35,
+    "listen_grace_seconds": 1.6,
+    "auto_listen_seconds": 14.0,
+    "cue_repeat_seconds": 6.0,
+    "tools": {
+      "service_bell": {"noise_source": "service_bell", "hold_seconds": 0.0, "scares_kitchen_shadow": true},
+      "harmonica": {"noise_source": "harmonica", "hold_seconds": 1.6, "scares_kitchen_shadow": false},
+      "dirty_rag": {"noise_source": "dirty_rag", "hold_seconds": 0.0, "scares_kitchen_shadow": false},
+      "stay_still": {"noise_source": "", "hold_seconds": 0.0, "scares_kitchen_shadow": false},
+      "shutter_slam": {"noise_source": "shutter_slam", "hold_seconds": 0.0, "scares_kitchen_shadow": true}
+    }
+  },
+  "water": {
+    "rise_per_second": 1.5,
+    "rise_per_extra_dish": 0.3,
+    "extra_dish_from": 3,
+    "neglect_delay_seconds": 2.5,
+    "active_drain_per_second": 2.0,
+    "empty_drain_per_second": 2.5,
+    "warning_level": 60.0,
+    "leak_level": 80.0,
+    "recover_level": 45.0,
+    "post_short_level": 50.0,
+    "drain_per_second": 34.0,
+    "drain_seconds": 1.4,
+    "short_delay_seconds": 2.5,
+    "short_seconds": 8.0,
+    "puddle_grow_per_second": 0.25,
+    "puddle_dry_per_second": 0.05,
+    "rag_water_cost": 4.0
+  },
+  "rack": {
+    "rack_banking_mode": "bonus",
+    "bundle_size": 5,
+    "full_bundle_bonus": 2,
+    "capacity": 15,
+    "modes": {
+      "bonus": {"wage_share_on_wash": 1.0, "bank_share": 0.35, "unbanked_share": 0.0},
+      "split": {"wage_share_on_wash": 0.6, "bank_share": 0.75, "unbanked_share": 0.25},
+      "full_wage": {"wage_share_on_wash": 0.0, "bank_share": 1.35, "unbanked_share": 0.5}
+    }
+  },
+  "anomaly_batches": {
+    "guarantee_after_batches": 2,
+    "max_per_batch": 1,
+    "chance_min": 0.1,
+    "chance_max": 0.9
+  },
+  "anomaly_safety": {
+    "protected_archetypes": ["combat", "genie"],
+    "pressure_ceiling": 90.0,
+    "min_response_seconds": 4.0,
+    "stillness_freezes_other_threats": true
+  },
+  "anomaly_effects": {
+    "noise_per_threat_point": 0.5,
+    "slow_buff_noise_gain_mult": 0.6,
+    "silence_clears_shutter": true,
+    "silence_aggression_mult": 0.6
+  },
+  "kitchen_threat": {
+    "rate_scale": 0.5,
+    "pile_threshold": 7
+  },
+  "haunted_day": {
+    "threat_bonus": 18.0,
+    "threat_rate_mult": 1.25,
+    "anomaly_chance_bonus": 0.25
+  },
+  "weather_effects": {
+    "spring_flood": {"water_rise_mult": 1.6, "extra_batch_dishes": 1},
+    "blackout_summer": {"pressure_climb_mult": 1.12, "fog_gain_mult": 1.15},
+    "autumn_flu": {},
+    "great_freeze": {"heater_cut_linger_multiplier": 1.2}
+  }
+}

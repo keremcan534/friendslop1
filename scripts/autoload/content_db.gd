@@ -4,6 +4,12 @@ var _seasons_data: Dictionary = {}
 var _anomalies_data: Dictionary = {}
 var _family_data: Dictionary = {}
 var _modifiers_data: Dictionary = {}
+var _shift_config: Dictionary = {}
+var _shift_cues: Dictionary = {}
+var _wall_layout: Dictionary = {}
+var _shutter_threats: Array[Dictionary] = []
+
+const SHUTTER_THREAT_DIR := "res://data/shutter_threats"
 
 func _ready() -> void:
 	reload_all()
@@ -13,6 +19,10 @@ func reload_all() -> void:
 	_anomalies_data = _load_json("res://data/anomalies/anomalies.json")
 	_family_data = _load_json("res://data/family/family.json")
 	_modifiers_data = _load_json("res://data/modifiers/modifiers.json")
+	_shift_config = _load_json("res://data/shift/shift_config.json")
+	_shift_cues = _load_json("res://data/shift/cues.json")
+	_wall_layout = _load_json("res://data/shift/wall_layout.json")
+	_shutter_threats = _load_json_folder(SHUTTER_THREAT_DIR)
 
 func _load_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -23,6 +33,20 @@ func _load_json(path: String) -> Dictionary:
 		return parsed
 	push_error("ContentDB invalid JSON: " + path)
 	return {}
+
+## One definition per file, in file name order, so a new monster is just a new JSON file.
+func _load_json_folder(folder: String) -> Array[Dictionary]:
+	var names: Array[String] = []
+	for entry in ResourceLoader.list_directory(folder):
+		if str(entry).ends_with(".json"):
+			names.append(str(entry))
+	names.sort()
+	var out: Array[Dictionary] = []
+	for file_name in names:
+		var def := _load_json(folder + "/" + file_name)
+		if not def.is_empty():
+			out.append(def)
+	return out
 
 func get_season_for_day(day_in_year: int) -> Dictionary:
 	var clamped := clampi(day_in_year, 1, 60)
@@ -98,6 +122,38 @@ func get_upgrade_def(upgrade_id: String) -> Dictionary:
 		if str(u.get("id", "")) == upgrade_id:
 			return u
 	return {}
+
+## Every gameplay number an upgrade changes, whether it uses the single or the multi-effect form.
+func get_upgrade_effects(upgrade_id: String) -> Dictionary:
+	var def := get_upgrade_def(upgrade_id)
+	var effects: Dictionary = def.get("effects", {}).duplicate()
+	if def.has("effect"):
+		effects[str(def["effect"])] = def["value"]
+	return effects
+
+func get_shift_config() -> Dictionary:
+	return _shift_config
+
+func get_shift_cue(cue_id: String) -> Dictionary:
+	return _shift_cues.get(cue_id, {})
+
+func get_shift_cue_ids() -> Array:
+	return _shift_cues.keys()
+
+func get_wall_layout() -> Dictionary:
+	return _wall_layout
+
+func get_shutter_threats() -> Array[Dictionary]:
+	return _shutter_threats
+
+func get_shutter_threat_def(threat_id: String) -> Dictionary:
+	for def in _shutter_threats:
+		if str(def.get("id", "")) == threat_id:
+			return def
+	return {}
+
+func get_endless_survival() -> Dictionary:
+	return _seasons_data.get("endless_survival", {})
 
 func get_chef_modifiers() -> Array:
 	return _modifiers_data.get("chef_modifiers", [])

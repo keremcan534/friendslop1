@@ -1,0 +1,23 @@
+{
+  "vent_scratch": {"wall": "RIGHT", "sfx": "vent_scratch", "seconds": 2.8, "urgent": true},
+  "vent_repelled": {"wall": "RIGHT", "sfx": "vent_flee", "seconds": 2.0, "urgent": false},
+  "door_breathing": {"wall": "LEFT", "sfx": "door_breath", "seconds": 2.8, "urgent": true},
+  "door_leaving": {"wall": "LEFT", "sfx": "footsteps_fade", "seconds": 1.8, "urgent": false},
+  "door_departed": {"wall": "LEFT", "sfx": "door_creak", "seconds": 2.4, "urgent": false},
+  "light_off": {"wall": "LEFT", "sfx": "", "seconds": 1.6, "urgent": false},
+  "heater_cut": {"wall": "LEFT", "sfx": "", "seconds": 2.6, "urgent": false},
+  "light_shorted": {"wall": "LEFT", "sfx": "electric_spark", "seconds": 3.0, "urgent": true},
+  "power_restored": {"wall": "LEFT", "sfx": "light_switch", "seconds": 2.2, "urgent": false},
+  "pressure_warning": {"wall": "RIGHT", "sfx": "pipe_hiss", "seconds": 2.4, "urgent": false},
+  "pressure_critical": {"wall": "RIGHT", "sfx": "pipe_rattle", "seconds": 2.6, "urgent": true},
+  "shutter_arrival": {"wall": "CENTER", "sfx": "sill_rattle", "seconds": 2.6, "urgent": false},
+  "shutter_rattle": {"wall": "CENTER", "sfx": "sill_rattle", "seconds": 2.0, "urgent": false},
+  "shutter_tell": {"wall": "CENTER", "sfx": "", "seconds": 3.4, "urgent": true},
+  "shutter_leaving": {"wall": "CENTER", "sfx": "footsteps_fade", "seconds": 2.2, "urgent": false},
+  "mimic_listening": {"wall": "CENTER", "sfx": "tell_blind_mimic", "seconds": 4.0, "urgent": true},
+  "stare_warning": {"wall": "CENTER", "sfx": "metal_creak", "seconds": 1.6, "urgent": true},
+  "water_warning": {"wall": "CENTER", "sfx": "water_drip", "seconds": 2.4, "urgent": false},
+  "floor_leak": {"wall": "LEFT", "sfx": "electric_spark", "seconds": 3.0, "urgent": true},
+  "sink_empty": {"wall": "CENTER", "sfx": "", "seconds": 3.0, "urgent": false},
+  "rack_ready": {"wall": "RIGHT", "sfx": "", "seconds": 2.2, "urgent": false}
+}

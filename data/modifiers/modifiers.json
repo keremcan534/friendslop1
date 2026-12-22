@@ -29,6 +29,37 @@
       "cost": 50,
       "effect": "medicine_discount",
       "value": 0.35
+    },
+    {
+      "id": "clear_brass_peephole",
+      "cost": 55,
+      "effects": {
+        "peephole_stare_bonus": 1.0,
+        "fog_decay_mult": 1.8
+      }
+    },
+    {
+      "id": "wrapped_broom",
+      "cost": 40,
+      "effects": {
+        "broom_noise_mult": 0.4
+      }
+    },
+    {
+      "id": "brass_pressure_valve",
+      "cost": 60,
+      "effects": {
+        "pressure_climb_mult": 0.72,
+        "pressure_release_mult": 1.15
+      }
+    },
+    {
+      "id": "oiled_shutter",
+      "cost": 50,
+      "effects": {
+        "shutter_pull_time_mult": 0.55,
+        "shutter_noise_mult": 0.45
+      }
     }
   ],
   "chef_modifiers": [
@@ -56,8 +87,8 @@
     {
       "id": "broken_light",
       "scrub_speed_mult": 0.9,
-      "anomaly_chance_delta": 0.10,
-      "threat_rate_mult": 1.20,
+      "anomaly_chance_delta": 0.1,
+      "threat_rate_mult": 1.2,
       "wage_bonus": 2
     }
   ]

@@ -1,0 +1,14 @@
+{
+  "id": "fast_lunger",
+  "required_tool": "shutter_slam",
+  "counter_duration": 0.0,
+  "noise_level": 48.0,
+  "requires_stillness": false,
+  "lunge_seconds": 4.5,
+  "departure_delay": 0.7,
+  "wrong_tool_result": "jumpscare",
+  "tell_audio": "tell_fast_lunger",
+  "tell_visual": "fast_lunger",
+  "jumpscare_attribution": "shutter_fast_lunger",
+  "weight": 0.7
+}

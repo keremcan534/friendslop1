@@ -1,0 +1,13 @@
+{
+  "id": "bell_watcher",
+  "required_tool": "service_bell",
+  "counter_duration": 0.0,
+  "noise_level": 14.0,
+  "requires_stillness": false,
+  "departure_delay": 1.0,
+  "wrong_tool_result": "jumpscare",
+  "tell_audio": "tell_bell_watcher",
+  "tell_visual": "bell_watcher",
+  "jumpscare_attribution": "shutter_bell_watcher",
+  "weight": 1.0
+}

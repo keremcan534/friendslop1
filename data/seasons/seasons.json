@@ -12,9 +12,45 @@
       "base_seasonal_bill": 10,
       "seasonal_bill_type": "routine_water",
       "base_dish_wage": 5,
-      "anomaly_chance": 0.28,
+      "anomaly_chance": 0.45,
       "threat_rate_mult": 1.0,
-      "extreme_weather_id": "spring_flood"
+      "extreme_weather_id": "spring_flood",
+      "survival": {
+        "starting_dishes": 4,
+        "batch_size_min": 4,
+        "batch_size_max": 5,
+        "anomaly_weights": {
+          "chomping_pot": 1.0,
+          "sealed_eye_plate": 1.0,
+          "whispering_kettle": 1.0,
+          "cracked_mug": 1.0,
+          "magic_lamp": 0.8
+        },
+        "pressure_climb_mult": 1.0,
+        "fog_gain_mult": 1.0,
+        "fog_decay_mult": 1.0,
+        "vent_interval_mult": 1.0,
+        "vent_grace_mult": 1.0,
+        "door_interval_mult": 1.0,
+        "door_grace_mult": 1.0,
+        "heater_cut_linger_multiplier": 1.0,
+        "shutter_arrival_mult": 1.0,
+        "water_rise_mult": 1.0,
+        "introductions": {
+          "vent_monster": 1,
+          "heat_valve": 1,
+          "bell_watcher": 1,
+          "door_monster": 2,
+          "grease_gremlin": 2,
+          "melody_fiend": 3,
+          "blind_mimic": 5,
+          "fast_lunger": 7
+        },
+        "onboarding": {
+          "last_day": 4,
+          "first_day_interval_mult": 1.5
+        }
+      }
     },
     {
       "id": "summer",
@@ -26,9 +62,31 @@
       "base_seasonal_bill": 22,
       "seasonal_bill_type": "ac_electricity",
       "base_dish_wage": 6,
-      "anomaly_chance": 0.35,
+      "anomaly_chance": 0.5,
       "threat_rate_mult": 1.15,
-      "extreme_weather_id": "blackout_summer"
+      "extreme_weather_id": "blackout_summer",
+      "survival": {
+        "starting_dishes": 4,
+        "batch_size_min": 4,
+        "batch_size_max": 6,
+        "anomaly_weights": {
+          "chomping_pot": 1.0,
+          "sealed_eye_plate": 1.0,
+          "whispering_kettle": 1.0,
+          "cracked_mug": 1.0,
+          "magic_lamp": 0.8
+        },
+        "pressure_climb_mult": 1.4,
+        "fog_gain_mult": 1.35,
+        "fog_decay_mult": 0.7,
+        "vent_interval_mult": 1.0,
+        "vent_grace_mult": 1.0,
+        "door_interval_mult": 1.0,
+        "door_grace_mult": 1.0,
+        "heater_cut_linger_multiplier": 1.0,
+        "shutter_arrival_mult": 0.95,
+        "water_rise_mult": 1.0
+      }
     },
     {
       "id": "autumn",
@@ -40,9 +98,31 @@
       "base_seasonal_bill": 20,
       "seasonal_bill_type": "school_and_cold",
       "base_dish_wage": 6,
-      "anomaly_chance": 0.42,
+      "anomaly_chance": 0.55,
       "threat_rate_mult": 1.25,
-      "extreme_weather_id": "autumn_flu"
+      "extreme_weather_id": "autumn_flu",
+      "survival": {
+        "starting_dishes": 5,
+        "batch_size_min": 4,
+        "batch_size_max": 6,
+        "anomaly_weights": {
+          "chomping_pot": 1.0,
+          "sealed_eye_plate": 1.0,
+          "whispering_kettle": 1.0,
+          "cracked_mug": 1.0,
+          "magic_lamp": 0.8
+        },
+        "pressure_climb_mult": 1.05,
+        "fog_gain_mult": 1.0,
+        "fog_decay_mult": 1.0,
+        "vent_interval_mult": 0.7,
+        "vent_grace_mult": 0.85,
+        "door_interval_mult": 0.95,
+        "door_grace_mult": 1.0,
+        "heater_cut_linger_multiplier": 1.0,
+        "shutter_arrival_mult": 0.9,
+        "water_rise_mult": 1.15
+      }
     },
     {
       "id": "winter",
@@ -54,9 +134,41 @@
       "base_seasonal_bill": 34,
       "seasonal_bill_type": "winter_heating",
       "base_dish_wage": 7,
-      "anomaly_chance": 0.50,
-      "threat_rate_mult": 1.40,
-      "extreme_weather_id": "great_freeze"
+      "anomaly_chance": 0.6,
+      "threat_rate_mult": 1.4,
+      "extreme_weather_id": "great_freeze",
+      "survival": {
+        "starting_dishes": 5,
+        "batch_size_min": 5,
+        "batch_size_max": 6,
+        "anomaly_weights": {
+          "chomping_pot": 1.0,
+          "sealed_eye_plate": 1.0,
+          "whispering_kettle": 1.0,
+          "cracked_mug": 1.0,
+          "magic_lamp": 0.8
+        },
+        "pressure_climb_mult": 1.1,
+        "fog_gain_mult": 1.1,
+        "fog_decay_mult": 0.9,
+        "vent_interval_mult": 0.9,
+        "vent_grace_mult": 0.95,
+        "door_interval_mult": 0.85,
+        "door_grace_mult": 0.95,
+        "heater_cut_linger_multiplier": 1.75,
+        "shutter_arrival_mult": 0.85,
+        "water_rise_mult": 1.0
+      }
     }
-  ]
+  ],
+  "endless_survival": {
+    "pressure_climb_per_year": 0.15,
+    "aggression_per_year": 0.12,
+    "noise_sensitivity_per_year": 0.1,
+    "grace_loss_per_year": 0.07,
+    "min_grace_mult": 0.6,
+    "anomaly_chance_per_year": 0.06,
+    "extra_anomaly_from_year": 3,
+    "max_scaled_years": 8
+  }
 }

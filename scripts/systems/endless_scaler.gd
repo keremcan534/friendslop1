@@ -53,3 +53,16 @@ static func roll_day_modifiers(year: int, season_id: String, day_in_year: int, r
 		"extreme_weather": weather,
 		"enable_dual_anomaly": enable_dual
 	}
+
+## How much harder the kitchen itself gets each endless year. Rates live in data/seasons/seasons.json.
+static func get_survival_scaling(year: int) -> Dictionary:
+	var cfg := ContentDB.get_endless_survival()
+	var extra_years := clampi(year - 1, 0, int(cfg["max_scaled_years"]))
+	return {
+		"pressure_climb_mult": 1.0 + extra_years * float(cfg["pressure_climb_per_year"]),
+		"aggression_mult": 1.0 + extra_years * float(cfg["aggression_per_year"]),
+		"noise_sensitivity_mult": 1.0 + extra_years * float(cfg["noise_sensitivity_per_year"]),
+		"grace_mult": maxf(float(cfg["min_grace_mult"]), 1.0 - extra_years * float(cfg["grace_loss_per_year"])),
+		"anomaly_chance_bonus": extra_years * float(cfg["anomaly_chance_per_year"]),
+		"extra_anomalies": 1 if year >= int(cfg["extra_anomaly_from_year"]) else 0
+	}

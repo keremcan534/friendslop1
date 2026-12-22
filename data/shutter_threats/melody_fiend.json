@@ -1,0 +1,13 @@
+{
+  "id": "melody_fiend",
+  "required_tool": "harmonica",
+  "counter_duration": 1.6,
+  "noise_level": 26.0,
+  "requires_stillness": false,
+  "departure_delay": 1.2,
+  "wrong_tool_result": "jumpscare",
+  "tell_audio": "tell_melody_fiend",
+  "tell_visual": "melody_fiend",
+  "jumpscare_attribution": "shutter_melody_fiend",
+  "weight": 1.0
+}
