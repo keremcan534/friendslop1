@@ -1,0 +1,65 @@
+{
+  "shift_notes": {
+    "spring": [
+      {
+        "id": "note_spring_1",
+        "title": "Şefin İlk Gün Notu",
+        "text": "Hoş geldin. Tabak başına ödeme alırsın. Bazı tabaklar konuşur ya da ısırır — soru sorma, temizle. Servis penceresinden gözler çıkarsa kepengi çek!",
+        "has_choice": false
+      },
+      {
+        "id": "note_spring_7",
+        "title": "Lavabo Altından Çıkan Eski Not",
+        "text": "Eski bulaşıkçı yazmış: 'Çatlak kupayla iyi geçin, şefin her dediğini yapma.'",
+        "has_choice": true,
+        "flag_rebel": "ally_anomalies",
+        "flag_obey": "obey_chef"
+      }
+    ],
+    "summer": [
+      {
+        "id": "note_summer_16",
+        "title": "Yaz Başladı — Klima Uyarısı",
+        "text": "Sıcaklar bastırdı. Evin klima elektriği artık her akşam cebinden gidecek. Mutfakta tempo artıyor!",
+        "has_choice": false
+      }
+    ],
+    "autumn": [
+      {
+        "id": "note_autumn_31",
+        "title": "Gizli Mühürlü Zarf",
+        "text": "Anomaliler senden yardım istiyor: 'Bizi şefin kazanına geri yollama.' Tarafını seçme vakti yaklaşıyor.",
+        "has_choice": true,
+        "flag_rebel": "helped_rebels_autumn",
+        "flag_obey": "reported_to_chef"
+      }
+    ],
+    "winter": [
+      {
+        "id": "note_winter_46",
+        "title": "Kış Geldi — Büyük Hesaplaşma",
+        "text": "Dışarısı buz gibi. Isınma faturası ağır, anomaliler vahşi. 60. güne sağ çıkarsan kaderin belli olacak.",
+        "has_choice": false
+      }
+    ]
+  },
+  "evening_events": {
+    "spring": [
+      {"id": "ev_sp_1", "speaker": "mother_in_law", "text": "Kaynana: 'Yeni işin hayırlı olsun damat, ama bu para kiraya anca yeter. Tabak kırma sakın!'"},
+      {"id": "ev_sp_2", "speaker": "spouse", "text": "Eşin: 'Ellerin köpükten bembeyaz olmuş... Çocuklar uyudu, yarın biraz daha dikkatli ol.'"},
+      {"id": "ev_sp_3", "speaker": "younger_child", "text": "Küçük Çocuk: 'Baba, restoranda gerçekten konuşan çaydanlık mı var? Bana da getir!'"}
+    ],
+    "summer": [
+      {"id": "ev_su_1", "speaker": "mother_in_law", "text": "Kaynana: 'Sıcaktan nefes alınmıyor! Klimayı kapatırsan sabaha kadar başın ağrır.'"},
+      {"id": "ev_su_2", "speaker": "older_child", "text": "Büyük Çocuk: 'Elektrikler gidip geldi bugün, kardeşimi karanlıkta ben oyaladım.'"}
+    ],
+    "autumn": [
+      {"id": "ev_au_1", "speaker": "spouse", "text": "Eşin: 'Okul defterleri ve kışlık botlar çıktı başımıza... Elimizdekini çok dikkatli bölelim.'"},
+      {"id": "ev_au_2", "speaker": "mother_in_law", "text": "Kaynana: 'Öksürüğüm arttı, ama çocukların ilacı önce gelir.'"}
+    ],
+    "winter": [
+      {"id": "ev_wi_1", "speaker": "spouse", "text": "Eşin: 'Camlar buz tuttu. Isınmayı kapatırsak evdekiler sabaha hasta uyanır.'"},
+      {"id": "ev_wi_2", "speaker": "younger_child", "text": "Küçük Çocuk: 'Baba, kış bitince tatile gidecek miyiz?'"}
+    ]
+  }
+}

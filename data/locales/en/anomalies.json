@@ -1,0 +1,103 @@
+{
+  "names": {
+    "chomping_pot": "Chomping Pot",
+    "sealed_eye_plate": "Sealed Eye Plate",
+    "whispering_kettle": "Whispering Kettle",
+    "cracked_mug": "Lonely Cracked Mug",
+    "magic_lamp": "Aladdin's Magic Lamp"
+  },
+  "combat_hint": "PARRY when its jaws open, then SCRUB while it's stunned!",
+  "puzzle_hint": "Click the ink seals in the exact order the eyes look!",
+  "side_interrupt": {
+    "title": "COUNTER INTERRUPTER!",
+    "text": "A bent fork rattles on the side counter, pulling the darkness closer!",
+    "dismiss": "Shoo Away"
+  },
+  "riddles": [
+    {
+      "id": "riddle_en_1",
+      "question": "I have a spout and scream when hot, yet I never eat a bite. What am I?",
+      "choices": ["A Kettle", "A Brick Oven", "An Icebox"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_en_2",
+      "question": "The more I clean, the dirtier I become. What sits right beneath your hands?",
+      "choices": ["Fine China", "Dishwater", "A Silver Spoon"],
+      "correct_index": 1
+    },
+    {
+      "id": "riddle_en_3",
+      "question": "I have four sharp teeth yet never chew. Drop me and bad luck follows. What am I?",
+      "choices": ["A Fork", "A Sponge", "A Shutter"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_en_4",
+      "question": "I burn your wallet in winter and drain it in summer, waiting on the kitchen table every night.",
+      "choices": ["A Tip Jar", "The Utility Bill", "A Napkin"],
+      "correct_index": 1
+    },
+    {
+      "id": "riddle_en_5",
+      "question": "I grow in the dark, vanish in bright light, and watch you from the service hatch.",
+      "choices": ["A Shadow", "Soap Suds", "A Salt Shaker"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_en_6",
+      "question": "Heavy when full, silent when shattered, warm when treated like a friend. What am I?",
+      "choices": ["A Cleaver", "A Mug", "A Wall Clock"],
+      "correct_index": 1
+    }
+  ],
+  "chats": {
+    "cracked_mug": {
+      "returning_greeting": "It's you again! I haven't forgotten how kindly you listened last time, pal...",
+      "turns": [
+        {
+          "prompt": "My crack grows a little wider every shift... Do you think the Chef will toss me out?",
+          "choices": [
+            {"text": "Easy there pal, I'll wash you gently and put you on the safest shelf.", "empathy": 1},
+            {"text": "No time for sob stories, mug — dishes are piling up!", "empathy": -1}
+          ]
+        },
+        {
+          "prompt": "Diners here don't leave leftovers — they leave memories. Are the folks at home hanging in there?",
+          "choices": [
+            {"text": "It's rough, but I'm doing this for them. Take care of yourself too.", "empathy": 1},
+            {"text": "Keep my family out of it and get on the rack!", "empathy": -1}
+          ]
+        }
+      ],
+      "happy_end": "Thanks, pal. I'll distract the shadows for a bit — and keep this extra tip!",
+      "angry_end": "You're just like the rest! Let the hatch take you!"
+    }
+  },
+  "genie": {
+    "emerge_text": "HO-HO! The tiredest dishwasher of 1933 rubbed my lamp! Make a wish — whether I grant it, laugh it off, or add a twist is pure cartoon luck!",
+    "wishes": [
+      {
+        "id": "fill_register",
+        "title": "Fill the Register (+$45)",
+        "accepted_text": "Ka-ching! Dropped $45 straight into your pocket, pal — treat the kids tonight!",
+        "refused_text": "Hahaha! Cold hard cash? Scrub your own plates, sucker!",
+        "monkey_paw_text": "Here's your $45! Just don't complain when twice as many haunted dishes drop tomorrow!"
+      },
+      {
+        "id": "erase_seasonal_bill",
+        "title": "Erase Tonight's Seasonal Bill",
+        "accepted_text": "Poof! Tonight's heating/AC bill just went up in smoke!",
+        "refused_text": "Even magic can't dodge the utility company! Request denied!",
+        "monkey_paw_text": "Your bill is gone! In exchange, the kitchen starts darker and angrier tomorrow!"
+      },
+      {
+        "id": "silence_kitchen",
+        "title": "Silence the Kitchen Darkness",
+        "accepted_text": "Shhh! That lurking shadow won't bother the hatch for the rest of this shift.",
+        "refused_text": "The shadow is an old drinking buddy of mine — no deal!",
+        "monkey_paw_text": "You're safe tonight! Tomorrow, though, the shadow wakes up twice as hungry!"
+      }
+    ]
+  }
+}

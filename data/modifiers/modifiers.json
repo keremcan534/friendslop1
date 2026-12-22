@@ -1,0 +1,64 @@
+{
+  "upgrades": [
+    {
+      "id": "fast_sponge",
+      "cost": 45,
+      "effect": "scrub_speed_mult",
+      "value": 1.45
+    },
+    {
+      "id": "warning_bell",
+      "cost": 55,
+      "effect": "threat_rate_mult",
+      "value": 0.78
+    },
+    {
+      "id": "home_insulation",
+      "cost": 65,
+      "effect": "winter_bill_discount",
+      "value": 0.25
+    },
+    {
+      "id": "ac_efficiency",
+      "cost": 60,
+      "effect": "summer_bill_discount",
+      "value": 0.25
+    },
+    {
+      "id": "medicine_kit",
+      "cost": 50,
+      "effect": "medicine_discount",
+      "value": 0.35
+    }
+  ],
+  "chef_modifiers": [
+    {
+      "id": "no_hot_water",
+      "scrub_speed_mult": 0.75,
+      "anomaly_chance_delta": 0.0,
+      "threat_rate_mult": 1.0,
+      "wage_bonus": 1
+    },
+    {
+      "id": "vip_anomaly_night",
+      "scrub_speed_mult": 1.0,
+      "anomaly_chance_delta": 0.25,
+      "threat_rate_mult": 1.1,
+      "wage_bonus": 2
+    },
+    {
+      "id": "strict_inspection",
+      "scrub_speed_mult": 1.0,
+      "anomaly_chance_delta": 0.05,
+      "threat_rate_mult": 1.25,
+      "wage_bonus": 2
+    },
+    {
+      "id": "broken_light",
+      "scrub_speed_mult": 0.9,
+      "anomaly_chance_delta": 0.10,
+      "threat_rate_mult": 1.20,
+      "wage_bonus": 2
+    }
+  ]
+}

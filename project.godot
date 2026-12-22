@@ -14,6 +14,12 @@ config/name="Rubber Hose Dishwasher (friendslop1)"
 config/description="1930s Rubber Hose 2D FNAF x Papers, Please anomaly dishwashing survival game."
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[autoload]
+
+LocalizationService="*res://scripts/autoload/localization_service.gd"
+ContentDB="*res://scripts/autoload/content_db.gd"
+PlatformService="*res://scripts/autoload/platform_service.gd"
+
 [audio]
 
 buses/default_bus_layout="res://default_bus_layout.tres"

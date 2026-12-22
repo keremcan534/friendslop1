@@ -1,0 +1,65 @@
+{
+  "shift_notes": {
+    "spring": [
+      {
+        "id": "note_spring_1",
+        "title": "Chef's Day 1 Memo",
+        "text": "Welcome aboard. You're paid per clean plate. Some dishes talk or bite — ask no questions, just scrub. If eyes appear at the hatch, slam the shutter!",
+        "has_choice": false
+      },
+      {
+        "id": "note_spring_7",
+        "title": "Scrawled Note Under the Sink",
+        "text": "From the last dishwasher: 'Be kind to the Cracked Mug. Don't blindly obey the Chef.'",
+        "has_choice": true,
+        "flag_rebel": "ally_anomalies",
+        "flag_obey": "obey_chef"
+      }
+    ],
+    "summer": [
+      {
+        "id": "note_summer_16",
+        "title": "Summer Heatwave — AC Warning",
+        "text": "The heat has arrived. Home AC electricity hits your ledger every night now. Expect faster dishes!",
+        "has_choice": false
+      }
+    ],
+    "autumn": [
+      {
+        "id": "note_autumn_31",
+        "title": "Wax-Sealed Envelope",
+        "text": "The friendly anomalies beg for help: 'Don't send us back to the Chef's cauldron.' Time to pick a side.",
+        "has_choice": true,
+        "flag_rebel": "helped_rebels_autumn",
+        "flag_obey": "reported_to_chef"
+      }
+    ],
+    "winter": [
+      {
+        "id": "note_winter_46",
+        "title": "Winter Reckoning",
+        "text": "Freezing outside. Heavy heating bills, ferocious anomalies. Survive to Day 60 to seal your family's fate.",
+        "has_choice": false
+      }
+    ]
+  },
+  "evening_events": {
+    "spring": [
+      {"id": "ev_sp_1", "speaker": "mother_in_law", "text": "Mother-in-Law: 'Congrats on the job, though those wages barely cover rent. Don't break a single plate!'"},
+      {"id": "ev_sp_2", "speaker": "spouse", "text": "Spouse: 'Your hands are pale from soap suds... Kids are asleep. Please be careful tomorrow.'"},
+      {"id": "ev_sp_3", "speaker": "younger_child", "text": "Younger Child: 'Is there really a talking teapot at work? Bring it home sometime!'"}
+    ],
+    "summer": [
+      {"id": "ev_su_1", "speaker": "mother_in_law", "text": "Mother-in-Law: 'It's suffocating in here! Turn off the AC and nobody sleeps tonight.'"},
+      {"id": "ev_su_2", "speaker": "older_child", "text": "Older Child: 'The power flickered all afternoon, so I told stories to keep my sibling calm.'"}
+    ],
+    "autumn": [
+      {"id": "ev_au_1", "speaker": "spouse", "text": "Spouse: 'School notebooks and winter boots just hit us all at once... Every coin counts now.'"},
+      {"id": "ev_au_2", "speaker": "mother_in_law", "text": "Mother-in-Law: 'My cough is worse, though make sure the kids have medicine before me.'"}
+    ],
+    "winter": [
+      {"id": "ev_wi_1", "speaker": "spouse", "text": "Spouse: 'Frost is creeping across the windowpanes. Skip heating tonight and everyone wakes up sick.'"},
+      {"id": "ev_wi_2", "speaker": "younger_child", "text": "Younger Child: 'Once winter ends, can we all go to the park together?'"}
+    ]
+  }
+}

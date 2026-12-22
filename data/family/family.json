@@ -1,0 +1,35 @@
+{
+  "medicine_cost": 16,
+  "hospital_fine_on_jumpscare": 22,
+  "hospitalized_daily_fee": 14,
+  "members": [
+    {
+      "id": "spouse",
+      "initial_health": 90,
+      "initial_morale": 80,
+      "cold_vulnerability": 1.0,
+      "heat_vulnerability": 1.0
+    },
+    {
+      "id": "mother_in_law",
+      "initial_health": 78,
+      "initial_morale": 65,
+      "cold_vulnerability": 1.35,
+      "heat_vulnerability": 1.25
+    },
+    {
+      "id": "older_child",
+      "initial_health": 92,
+      "initial_morale": 85,
+      "cold_vulnerability": 1.05,
+      "heat_vulnerability": 1.0
+    },
+    {
+      "id": "younger_child",
+      "initial_health": 86,
+      "initial_morale": 88,
+      "cold_vulnerability": 1.25,
+      "heat_vulnerability": 1.15
+    }
+  ]
+}

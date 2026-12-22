@@ -55,8 +55,8 @@ func _run_all() -> void:
 	for path in suite_paths:
 		_current_suite = path.get_file().get_basename()
 		var script_res := load(path)
-		if script_res == null:
-			_failures.append("[%s] FAIL: Could not load script %s" % [_current_suite, path])
+		if script_res == null or not script_res.can_instantiate():
+			_failures.append("[%s] FAIL: Could not load or instantiate script %s" % [_current_suite, path])
 			continue
 		var instance = script_res.new()
 		if not instance.has_method("run"):

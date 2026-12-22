@@ -1,0 +1,62 @@
+{
+  "days_per_year": 60,
+  "days_per_season": 15,
+  "seasons": [
+    {
+      "id": "spring",
+      "start_day": 1,
+      "end_day": 15,
+      "base_rent": 18,
+      "base_food_full": 22,
+      "base_food_half": 11,
+      "base_seasonal_bill": 10,
+      "seasonal_bill_type": "routine_water",
+      "base_dish_wage": 5,
+      "anomaly_chance": 0.28,
+      "threat_rate_mult": 1.0,
+      "extreme_weather_id": "spring_flood"
+    },
+    {
+      "id": "summer",
+      "start_day": 16,
+      "end_day": 30,
+      "base_rent": 20,
+      "base_food_full": 24,
+      "base_food_half": 12,
+      "base_seasonal_bill": 22,
+      "seasonal_bill_type": "ac_electricity",
+      "base_dish_wage": 6,
+      "anomaly_chance": 0.35,
+      "threat_rate_mult": 1.15,
+      "extreme_weather_id": "blackout_summer"
+    },
+    {
+      "id": "autumn",
+      "start_day": 31,
+      "end_day": 45,
+      "base_rent": 22,
+      "base_food_full": 26,
+      "base_food_half": 13,
+      "base_seasonal_bill": 20,
+      "seasonal_bill_type": "school_and_cold",
+      "base_dish_wage": 6,
+      "anomaly_chance": 0.42,
+      "threat_rate_mult": 1.25,
+      "extreme_weather_id": "autumn_flu"
+    },
+    {
+      "id": "winter",
+      "start_day": 46,
+      "end_day": 60,
+      "base_rent": 24,
+      "base_food_full": 28,
+      "base_food_half": 14,
+      "base_seasonal_bill": 34,
+      "seasonal_bill_type": "winter_heating",
+      "base_dish_wage": 7,
+      "anomaly_chance": 0.50,
+      "threat_rate_mult": 1.40,
+      "extreme_weather_id": "great_freeze"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "anomalies": [
+    {
+      "id": "chomping_pot",
+      "archetype": "combat",
+      "scene": "res://scenes/anomalies/combat_anomaly.tscn",
+      "base_reward": 18,
+      "tip_bonus": 10,
+      "fail_threat_delta": 24.0,
+      "weight": 1.0,
+      "min_day": 1
+    },
+    {
+      "id": "sealed_eye_plate",
+      "archetype": "puzzle",
+      "scene": "res://scenes/anomalies/puzzle_anomaly.tscn",
+      "base_reward": 16,
+      "tip_bonus": 12,
+      "fail_threat_delta": 14.0,
+      "weight": 1.0,
+      "min_day": 1
+    },
+    {
+      "id": "whispering_kettle",
+      "archetype": "riddle",
+      "scene": "res://scenes/anomalies/riddle_anomaly.tscn",
+      "base_reward": 14,
+      "tip_bonus": 14,
+      "fail_threat_delta": 22.0,
+      "weight": 1.0,
+      "min_day": 1
+    },
+    {
+      "id": "cracked_mug",
+      "archetype": "chat",
+      "scene": "res://scenes/anomalies/chat_anomaly.tscn",
+      "base_reward": 12,
+      "tip_bonus": 15,
+      "fail_threat_delta": 18.0,
+      "weight": 1.0,
+      "min_day": 1
+    },
+    {
+      "id": "magic_lamp",
+      "archetype": "genie",
+      "scene": "res://scenes/anomalies/genie_anomaly.tscn",
+      "base_reward": 10,
+      "tip_bonus": 0,
+      "fail_threat_delta": 10.0,
+      "weight": 0.85,
+      "min_day": 1
+    }
+  ]
+}

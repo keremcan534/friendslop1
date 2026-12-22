@@ -1,0 +1,103 @@
+{
+  "names": {
+    "chomping_pot": "Dişli Tencere",
+    "sealed_eye_plate": "Mühürlü Göz Tabağı",
+    "whispering_kettle": "Fısıldayan Çaydanlık",
+    "cracked_mug": "Dertli Çatlak Kupa",
+    "magic_lamp": "Alaaddin'in Sihirli Lambası"
+  },
+  "combat_hint": "Tencere açılınca SAVUŞTUR, sersemleyince süngerle kazı!",
+  "puzzle_hint": "Gözlerin baktığı sıraya göre mühürlere tıkla!",
+  "side_interrupt": {
+    "title": "YAN TEZGAH BOZUCUSU!",
+    "text": "Kırık bir çatal yığının kenarından fısıldayıp dikkatini dağıtıyor!",
+    "dismiss": "Kov (Sustur)"
+  },
+  "riddles": [
+    {
+      "id": "riddle_tr_1",
+      "question": "Ağzım var ama yemem, karnım kaynar ama acıkmam. Köpüğün içinde fısıldarım. Ben neyim?",
+      "choices": ["Çaydanlık", "Fırın Taşı", "Buzdolabı"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_tr_2",
+      "question": "Ne kadar çok yıkarsan o kadar kirlenir. Bulaşıkçının en eski dostu nedir?",
+      "choices": ["Porselen Tabak", "Lavabo Suyu", "Gümüş Kaşık"],
+      "correct_index": 1
+    },
+    {
+      "id": "riddle_tr_3",
+      "question": "Dişlerim var ama ısırmam; kırılırsam mutfakta uğursuzluk getiririm. Ben neyim?",
+      "choices": ["Çatal", "Sünger", "Kepenk"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_tr_4",
+      "question": "Kışın cebini yakarım, yazın serinletirim ama ay sonunda hep kapındayım. Ben neyim?",
+      "choices": ["Bahşiş Kutusu", "Fatura", "Masa Örtüsü"],
+      "correct_index": 1
+    },
+    {
+      "id": "riddle_tr_5",
+      "question": "Karanlıkta büyür, ışık yanınca kaçar; servis penceresinde seni izler. Nedir bu?",
+      "choices": ["Gölge", "Sabun", "Tuzluk"],
+      "correct_index": 0
+    },
+    {
+      "id": "riddle_tr_6",
+      "question": "İçi doluyken ağırdır, kırılınca susar, sıcak tutarsa dost olur. Ben neyim?",
+      "choices": ["Bıçak", "Kupa", "Mutfak Saati"],
+      "correct_index": 1
+    }
+  ],
+  "chats": {
+    "cracked_mug": {
+      "returning_greeting": "Yine sen! Geçen sefer beni dinlediğini unutmadım dostum...",
+      "turns": [
+        {
+          "prompt": "Çatlağım her gece biraz daha büyüyor... Şef beni çöpe atacak mı dersin?",
+          "choices": [
+            {"text": "Sakin ol dostum, seni dikkatlice yıkayıp en güvenli rafa koyacağım.", "empathy": 1},
+            {"text": "Vaktim yok kupa, sıradaki tabak bekliyor!", "empathy": -1}
+          ]
+        },
+        {
+          "prompt": "Bu restoranın müşterileri yemek değil, hatıra bırakıyor tabaklarda. Evde bekleyenlerin iyi mi?",
+          "choices": [
+            {"text": "Zor ama onlar için buradayım. Sen de dikkat et kendine.", "empathy": 1},
+            {"text": "Evimi karıştırma, işine bak!", "empathy": -1}
+          ]
+        }
+      ],
+      "happy_end": "Teşekkürler dostum. Bugün gölgeleri biraz oyalayacağım, ekstra bahşişin benden!",
+      "angry_end": "Herkes aynısınız! Gölge seni bulsun!"
+    }
+  },
+  "genie": {
+    "emerge_text": "HO-HO! 1933'ün en yorgun bulaşıkçısı lambamı ovuşturdu! Dile benden ne dilersen — kabul mü ederim, güler geçer miyim, bedel mi isterim, şansına!",
+    "wishes": [
+      {
+        "id": "fill_register",
+        "title": "Kasayı Doldur (+₺45)",
+        "accepted_text": "Şıngır şıngır! Kasana ₺45 bıraktım dostum, evdekiler bugün ziyafet çeksin!",
+        "refused_text": "Hahaha! Para mı? Git tabaklarını kendin yıka, vaktini çaldığım yeter!",
+        "monkey_paw_text": "Al sana ₺45! Ama yarın mutfağa iki kat lanetli tabak yağacak, anlaştık mı?"
+      },
+      {
+        "id": "erase_seasonal_bill",
+        "title": "Bu Akşamın Mevsim Faturasını Sil",
+        "accepted_text": "Puf! Bu akşamın ısınma/klima faturası dumana karıştı!",
+        "refused_text": "Tahsildar benden bile inatçı! Bu dileği reddediyorum!",
+        "monkey_paw_text": "Faturan silindi! Karşılığında yarınki mesaiye mutfak daha karanlık başlayacak!"
+      },
+      {
+        "id": "silence_kitchen",
+        "title": "Mutfaktaki Karanlığı Sustur",
+        "accepted_text": "Şşşt! Vardiya bitene kadar o gölge servis penceresinden uzak duracak.",
+        "refused_text": "Karanlık benim eski ahbabım, onu susturamam! Bol şans!",
+        "monkey_paw_text": "Bu gece güvendesin! Ama yarın gölge intikam için daha aç uyanacak!"
+      }
+    ]
+  }
+}
