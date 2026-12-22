@@ -26,3 +26,6 @@
 ## 2026-12-22 — Project documentation and verification
 - Added [STATE.md](STATE.md) and HISTORY.md using the CarDrift project format. Reconstructed the Milestone 1 entries from commits `6f376ac` through `7900068`.
 - Six snapshot assertions failed in the restricted environment. With writable Godot user data, all 10 suites passed all 264 assertions. Godot reported 17 leaked objects and 6 resources still in use on exit.
+
+## 2026-12-22 — Imperial Eye interface art
+- Added 375 interface images from the Imperial Eye project under `art/ui/imperial_eye/`, with a [usage guide](docs/UI_KIT_GUIDE.md) and preview sheets. No scene or script changed.
