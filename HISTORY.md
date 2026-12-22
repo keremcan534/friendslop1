@@ -26,3 +26,7 @@
 ## 2026-12-22 — Project documentation and verification
 - Added [STATE.md](STATE.md) and HISTORY.md using the CarDrift project format. Reconstructed the Milestone 1 entries from commits `6f376ac` through `7900068`.
 - Six snapshot assertions failed in the restricted environment. With writable Godot user data, all 10 suites passed all 264 assertions. Godot reported 17 leaked objects and 6 resources still in use on exit.
+
+## 2026-12-22 — Pre-rendered 3D dishroom view
+- Modelled the 1933 dishroom in Blender with a script and procedural materials, and rendered it as game layers: lit room, unlit room, shutter, depth and prop positions.
+- Added `DishroomView` and its shader: look left and right with parallax, sliding shutter, lamp flicker, mouse, keyboard and touch input. Added `tests/test_dishroom_view.gd`. The shift screen still uses the old background.
